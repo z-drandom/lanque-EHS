@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>蓝雀 EHS 管理系统 · 综合看板</title>
+<title>蓝雀 EHS 工作台</title>
 <style>
   :root {
     --surface: #fcfcfb;
@@ -21,6 +21,7 @@
     --good: #0ca30c;
     --good-text: #006300;
     --warning: #fab219;
+    --warning-text: #a36f00;
     --serious: #ec835a;
     --critical: #d03b3b;
     --good-track: rgba(12, 163, 12, 0.14);
@@ -43,6 +44,7 @@
     --accent: #3987e5;
     --accent-wash: rgba(57, 135, 229, 0.14);
     --good-text: #0ca30c;
+    --warning-text: #fab219;
     --shadow: none;
   }
   @media (prefers-color-scheme: dark) {
@@ -60,11 +62,13 @@
       --accent: #3987e5;
       --accent-wash: rgba(57, 135, 229, 0.14);
       --good-text: #0ca30c;
+      --warning-text: #fab219;
       --shadow: none;
     }
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
 
   body {
     font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -78,7 +82,7 @@
 
   /* ---------- 侧边导航 ---------- */
   .sidebar {
-    width: 220px;
+    width: 208px;
     flex-shrink: 0;
     background: var(--surface);
     border-right: 1px solid var(--border);
@@ -91,146 +95,100 @@
     height: 100vh;
     overflow-y: auto;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 4px 10px 18px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; }
   .brand-mark {
-    width: 32px; height: 32px;
-    border-radius: 8px;
-    background: var(--accent);
-    color: #fff;
-    display: grid;
-    place-items: center;
-    font-weight: 700;
-    font-size: 15px;
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 15px; flex-shrink: 0;
   }
   .brand-name { font-weight: 700; font-size: 15px; }
   .brand-sub { font-size: 11px; color: var(--ink-3); }
   .nav-group { font-size: 11px; color: var(--ink-3); padding: 14px 10px 4px; letter-spacing: 0.05em; }
   .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    color: var(--ink-2);
-    text-decoration: none;
-    cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px;
+    color: var(--ink-2); text-decoration: none; cursor: pointer;
+    white-space: nowrap;
+    background: none; border: none; font: inherit; text-align: left; width: 100%;
   }
   .nav-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; flex-shrink: 0; }
   .nav-item:hover { background: var(--accent-wash); }
-  .nav-item.active {
-    background: var(--accent-wash);
-    color: var(--accent);
-    font-weight: 600;
+  .nav-item.active { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+  .nav-badge {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    background: var(--critical); color: #fff;
+    border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center;
   }
 
   /* ---------- 主区域 ---------- */
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-
   .topbar {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+    display: flex; align-items: center; gap: 16px;
     padding: 12px 24px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 20;
+    position: sticky; top: 0; z-index: 20;
   }
   .search {
-    flex: 1;
-    max-width: 360px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    flex: 1; max-width: 360px;
+    display: flex; align-items: center; gap: 8px;
     background: var(--plane);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 12px;
-    color: var(--ink-3);
+    border-radius: 8px; padding: 6px 12px; color: var(--ink-3);
   }
   .search input {
     border: none; outline: none; background: transparent;
-    color: var(--ink-1); font-size: 13px; width: 100%;
-    font-family: inherit;
+    color: var(--ink-1); font-size: 13px; width: 100%; font-family: inherit;
   }
   .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .icon-btn {
-    width: 32px; height: 32px;
-    border-radius: 8px;
+    width: 32px; height: 32px; border-radius: 8px;
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink-2);
-    display: grid; place-items: center;
-    cursor: pointer;
-    position: relative;
-    font-family: inherit;
+    background: var(--surface); color: var(--ink-2);
+    display: grid; place-items: center; cursor: pointer; font-family: inherit;
   }
   .icon-btn:hover { background: var(--accent-wash); }
-  .icon-btn .dot {
-    position: absolute; top: 6px; right: 7px;
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--critical);
-    border: 1.5px solid var(--surface);
-  }
-  .user {
-    display: flex; align-items: center; gap: 8px;
-    padding-left: 12px;
-    border-left: 1px solid var(--border);
-  }
+  .user { display: flex; align-items: center; gap: 8px; padding-left: 12px; border-left: 1px solid var(--border); }
   .avatar {
     width: 30px; height: 30px; border-radius: 50%;
-    background: var(--series-2);
-    color: #fff;
-    display: grid; place-items: center;
-    font-size: 12px; font-weight: 600;
+    background: var(--series-2); color: #fff;
+    display: grid; place-items: center; font-size: 12px; font-weight: 600;
   }
   .user-name { font-size: 13px; font-weight: 600; }
   .user-role { font-size: 11px; color: var(--ink-3); }
 
-  .content { padding: 20px 24px 32px; }
-
-  .page-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .content { padding: 20px 24px 40px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .page-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
   .page-title { font-size: 20px; font-weight: 700; }
-  .page-date { font-size: 12px; color: var(--ink-3); }
+  .page-date, .page-note { font-size: 12px; color: var(--ink-3); }
+
+  .banner {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--warning-track);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .banner b { color: var(--warning-text); }
 
   /* ---------- 筛选行 ---------- */
-  .filters {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-  }
-  .seg {
-    display: inline-flex;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 2px;
-  }
+  .filters { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; flex-wrap: wrap; }
   .seg button {
-    border: none;
-    background: transparent;
-    padding: 5px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    color: var(--ink-2);
-    cursor: pointer;
-    font-family: inherit;
+    border: none; background: transparent;
+    padding: 5px 12px; border-radius: 6px;
+    font-size: 13px; color: var(--ink-2); cursor: pointer; font-family: inherit;
+    white-space: nowrap;
   }
   .seg button:hover { color: var(--ink-1); }
-  .seg button.on {
-    background: var(--accent-wash);
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .filters select {
+  .seg button.on { background: var(--accent-wash); color: var(--accent); font-weight: 600; }
+
+  select, input[type="date"], input[type="text"], input[type="number"], input[type="search"], input[type="month"], textarea {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -238,8 +196,30 @@
     font-size: 13px;
     color: var(--ink-1);
     font-family: inherit;
-    cursor: pointer;
   }
+  select { cursor: pointer; }
+  textarea { resize: vertical; min-height: 72px; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-wash); border-color: var(--accent); }
+
+  /* ---------- 按钮 ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-1);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--accent-wash); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.danger { color: var(--critical); }
+  .btn.danger:hover { background: var(--critical-track); }
+  .btn.sm { padding: 3px 9px; font-size: 12px; font-weight: 500; border-radius: 6px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* ---------- 卡片与网格 ---------- */
   .card {
@@ -249,32 +229,33 @@
     box-shadow: var(--shadow);
     padding: 16px;
   }
-  .card-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .card + .card { margin-top: 12px; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .card-title { font-size: 14px; font-weight: 600; }
   .card-sub { font-size: 12px; color: var(--ink-3); }
 
-  .kpis {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-    margin-bottom: 16px;
-  }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
   .kpi .kpi-label { font-size: 12px; color: var(--ink-2); }
   .kpi .kpi-value { font-size: 26px; font-weight: 650; margin-top: 4px; letter-spacing: -0.01em; }
   .kpi .kpi-value .unit { font-size: 13px; font-weight: 500; color: var(--ink-3); margin-left: 2px; }
   .kpi .kpi-delta { font-size: 12px; margin-top: 4px; color: var(--ink-3); }
-  .kpi .kpi-delta .up-good, .kpi .kpi-delta .down-good { font-weight: 600; }
-  .up-good, .down-good { color: var(--good-text); }
-  .up-bad, .down-bad { color: var(--critical); }
+  .up-good, .down-good { color: var(--good-text); font-weight: 600; }
+  .up-bad, .down-bad { color: var(--critical); font-weight: 600; }
   .kpi.hero .kpi-value { font-size: 34px; color: var(--accent); }
+  .kpi.alert .kpi-value { color: var(--critical); }
 
-  .grid-2-1 {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid-1-1 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid-2-1 > *, .grid-1-1 > * { min-width: 0; }
   .col-stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+  /* ---------- 表单 ---------- */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; }
+  .field.wide { grid-column: 1 / -1; }
+  .form-actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  .form-hint { font-size: 12px; color: var(--ink-3); }
 
   /* ---------- 图表 ---------- */
   .chart-wrap { position: relative; }
@@ -282,37 +263,30 @@
   .legend { display: flex; gap: 16px; align-items: center; font-size: 12px; color: var(--ink-2); margin: 6px 0 2px; }
   .legend .key { display: inline-flex; align-items: center; gap: 6px; }
   .legend .line-key { width: 14px; height: 0; border-top: 2px solid; border-radius: 2px; }
-
   .gridline { stroke: var(--grid); stroke-width: 1; }
   .axisline { stroke: var(--axis); stroke-width: 1; }
-  .tick-label, .axis-label { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .tick-label { fill: var(--ink-3); font-size: 11px; font-variant-numeric: tabular-nums; }
   .end-label { fill: var(--ink-2); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .bar-cat { fill: var(--ink-2); font-size: 12px; }
   .bar-val { fill: var(--ink-2); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
-
   .s1-line { stroke: var(--series-1); }
   .s2-line { stroke: var(--series-2); }
   .s1-fill { fill: var(--series-1); }
   .s2-fill { fill: var(--series-2); }
   .surface-ring { stroke: var(--surface); stroke-width: 2; }
   .crosshair { stroke: var(--axis); stroke-width: 1; }
-
   .bar-rect { fill: var(--series-1); }
-  .bar-hit { fill: transparent; cursor: default; }
-  .bar-hit:hover + .bar-rect, .bar-rect.lift { filter: brightness(1.12); }
+  .bar-rect.lift { filter: brightness(1.12); }
+  .empty-chart { color: var(--ink-3); font-size: 13px; padding: 32px 0; text-align: center; }
 
   .tooltip {
-    position: absolute;
-    pointer-events: none;
+    position: absolute; pointer-events: none;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(11, 11, 11, 0.12);
     padding: 8px 10px;
-    font-size: 12px;
-    min-width: 120px;
-    z-index: 10;
-    display: none;
+    font-size: 12px; min-width: 120px; z-index: 10; display: none;
   }
   .tooltip .tt-title { color: var(--ink-3); font-size: 11px; margin-bottom: 4px; }
   .tooltip .tt-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -320,21 +294,24 @@
   .tooltip .tt-val { font-weight: 650; margin-left: auto; font-variant-numeric: tabular-nums; }
   .tooltip .tt-name { color: var(--ink-2); }
 
-  /* ---------- 风险等级 ---------- */
+  /* ---------- 等级分布 / 待办 ---------- */
   .risk-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
   .risk-row + .risk-row { border-top: 1px solid var(--grid); }
   .risk-icon { width: 16px; height: 16px; flex-shrink: 0; }
-  .risk-name { font-size: 13px; width: 62px; flex-shrink: 0; }
+  .risk-name { font-size: 13px; width: 48px; flex-shrink: 0; }
   .risk-meter { flex: 1; height: 8px; border-radius: 4px; overflow: hidden; }
   .risk-meter i { display: block; height: 100%; border-radius: 4px; }
   .risk-count { font-size: 13px; font-weight: 650; width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
 
-  /* ---------- 待办 ---------- */
   .todo { list-style: none; }
-  .todo li { display: flex; gap: 10px; padding: 9px 0; align-items: flex-start; }
+  .todo li {
+    display: flex; gap: 10px; padding: 9px 4px; align-items: flex-start;
+    border-radius: 8px; cursor: pointer;
+  }
+  .todo li:hover { background: var(--accent-wash); }
   .todo li + li { border-top: 1px solid var(--grid); }
   .todo .t-icon { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; }
-  .todo .t-text { font-size: 13px; color: var(--ink-1); }
+  .todo .t-text { font-size: 13px; }
   .todo .t-meta { font-size: 11px; color: var(--ink-3); margin-top: 1px; }
   .todo .t-due { margin-left: auto; font-size: 11px; color: var(--ink-3); white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
   .todo .t-due.overdue { color: var(--critical); font-weight: 600; }
@@ -343,62 +320,143 @@
   .table-scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th {
-    text-align: left;
-    font-size: 12px;
-    font-weight: 600;
+    text-align: left; font-size: 12px; font-weight: 600;
     color: var(--ink-3);
     padding: 8px 10px;
     border-bottom: 1px solid var(--grid);
     white-space: nowrap;
   }
-  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
   tbody tr:last-child td { border-bottom: none; }
   tbody tr:hover { background: var(--accent-wash); }
   td.num { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-2); }
-  .desc { max-width: 320px; }
+  td.actions { white-space: nowrap; }
+  td.actions .btn { margin-right: 4px; }
+  .desc-cell { max-width: 300px; }
+  .empty-row td { text-align: center; color: var(--ink-3); padding: 24px; }
 
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .badge svg { width: 13px; height: 13px; flex-shrink: 0; }
   .badge.b-critical { color: var(--critical); }
-  .badge.b-serious { color: var(--serious); }
-  .badge.b-warning { color: #a36f00; }
-  html[data-theme="dark"] .badge.b-warning { color: var(--warning); }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) .badge.b-warning { color: var(--warning); }
-  }
+  .badge.b-warning { color: var(--warning-text); }
   .badge.b-good { color: var(--good-text); }
+  .badge.b-muted { color: var(--ink-3); }
 
   .level-tag {
-    display: inline-block;
-    padding: 1px 8px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
+    display: inline-block; padding: 1px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
     border: 1px solid var(--border);
+    white-space: nowrap;
   }
   .level-tag.lv-critical { background: var(--critical-track); color: var(--critical); }
   .level-tag.lv-serious { background: var(--serious-track); color: var(--serious); }
-  .level-tag.lv-warning { background: var(--warning-track); color: #a36f00; }
-  html[data-theme="dark"] .level-tag.lv-warning { color: var(--warning); }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme="light"]) .level-tag.lv-warning { color: var(--warning); }
-  }
+  .level-tag.lv-warning { background: var(--warning-track); color: var(--warning-text); }
   .level-tag.lv-low { background: var(--good-track); color: var(--good-text); }
 
+  .due-tag { font-size: 11px; white-space: nowrap; }
+  .due-tag.overdue { color: var(--critical); font-weight: 700; }
+  .due-tag.soon { color: var(--warning-text); font-weight: 600; }
+  .due-tag.ok { color: var(--ink-3); }
+
+  /* ---------- 检查模板 ---------- */
+  .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .tpl-grid .card { margin-top: 0; }
+  .tpl-card { display: flex; flex-direction: column; gap: 8px; }
+  .tpl-name { font-weight: 600; font-size: 14px; }
+  .tpl-meta { font-size: 12px; color: var(--ink-3); }
+  .freq-tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 0 8px; border-radius: 999px;
+    background: var(--accent-wash); color: var(--accent);
+    margin-left: 6px;
+  }
+  .tpl-actions { display: flex; gap: 8px; margin-top: auto; }
+
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--grid); flex-wrap: wrap; }
+  .check-item:last-child { border-bottom: none; }
+  .check-item .ci-name { flex: 1; min-width: 200px; font-size: 13px; padding-top: 4px; }
+  .check-item .ci-extra { width: 100%; display: none; gap: 8px; flex-wrap: wrap; }
+  .check-item.failed .ci-extra { display: flex; }
+  .check-item .ci-extra input[type="text"] { flex: 1; min-width: 200px; }
+
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 2px; background: var(--plane); }
+  .toggle button {
+    border: none; background: transparent;
+    padding: 4px 12px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: var(--ink-3);
+    cursor: pointer; font-family: inherit;
+  }
+  .toggle button.on-pass { background: var(--good-track); color: var(--good-text); }
+  .toggle button.on-fail { background: var(--critical-track); color: var(--critical); }
+
+  /* ---------- 提示条 ---------- */
+  #toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    background: var(--ink-1); color: var(--surface);
+    padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    box-shadow: 0 4px 16px rgba(11, 11, 11, 0.25);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 100; max-width: 90vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+  /* ---------- 月报预览 / 打印 ---------- */
+  #report-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(11, 11, 11, 0.5);
+    overflow: auto; padding: 24px 12px;
+  }
+  #report-overlay.open { display: block; }
+  .report-actions {
+    max-width: 800px; margin: 0 auto 10px;
+    display: flex; gap: 8px; justify-content: flex-end;
+  }
+  .report-page {
+    max-width: 800px; margin: 0 auto;
+    background: #fff; color: #111;
+    padding: 40px 44px;
+    border-radius: 6px;
+    font-size: 13px; line-height: 1.7;
+  }
+  .report-page h1 { font-size: 20px; text-align: center; margin-bottom: 2px; }
+  .report-page .rp-sub { text-align: center; color: #666; font-size: 12px; margin-bottom: 20px; }
+  .report-page h2 { font-size: 15px; margin: 18px 0 8px; border-left: 3px solid #2a78d6; padding-left: 8px; }
+  .report-page p { margin: 6px 0; }
+  .report-page table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+  .report-page th, .report-page td { border: 1px solid #bbb; padding: 5px 8px; text-align: left; color: #111; }
+  .report-page th { background: #f2f2f0; font-weight: 600; }
+  .report-page tbody tr:hover { background: transparent; }
+  .report-page .rp-foot { margin-top: 28px; display: flex; justify-content: space-between; color: #444; }
+
+  @media print {
+    .app, #toast { display: none !important; }
+    #report-overlay { display: block !important; position: static; background: none; padding: 0; overflow: visible; }
+    .report-actions { display: none !important; }
+    .report-page { max-width: none; border-radius: 0; padding: 0; }
+    body { background: #fff; }
+  }
+
+  /* ---------- 响应式 ---------- */
   @media (max-width: 1100px) {
     .kpis { grid-template-columns: repeat(2, 1fr); }
-    .grid-2-1 { grid-template-columns: 1fr; }
+    .grid-2-1, .grid-1-1 { grid-template-columns: 1fr; }
   }
   @media (max-width: 760px) {
-    .sidebar { display: none; }
+    .app { flex-direction: column; }
+    .sidebar {
+      width: 100%; height: auto; position: static;
+      flex-direction: row; align-items: center;
+      overflow-x: auto; padding: 8px 12px; gap: 4px;
+    }
+    .brand { padding: 0 8px 0 0; }
+    .brand-sub, .nav-group { display: none; }
+    .nav-item { width: auto; padding: 6px 10px; }
     .kpis { grid-template-columns: 1fr; }
+    .content { padding: 14px 12px 32px; }
+    .user div { display: none; }
   }
 </style>
 </head>
@@ -411,76 +469,49 @@
       <div class="brand-mark">蓝</div>
       <div>
         <div class="brand-name">蓝雀 EHS</div>
-        <div class="brand-sub">环境·健康·安全</div>
+        <div class="brand-sub">环境·健康·安全 工作台</div>
       </div>
     </div>
 
-    <div class="nav-group">核心业务</div>
-    <a class="nav-item active">
+    <div class="nav-group">日常工作</div>
+    <button class="nav-item active" data-view="dashboard">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-      综合看板
-    </a>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
-      隐患排查治理
-    </a>
-    <a class="nav-item">
+      工作台<span class="nav-badge" id="nav-badge-todo" hidden></span>
+    </button>
+    <button class="nav-item" data-view="hazards">
       <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4"/><path d="M12 17.5v.5"/></svg>
-      风险分级管控
-    </a>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
-      事故事件管理
-    </a>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v14H6a2 2 0 00-2 2zm0 0a2 2 0 002 2h13"/></svg>
-      教育培训
-    </a>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
-      应急管理
-    </a>
+      隐患管理<span class="nav-badge" id="nav-badge-hazard" hidden></span>
+    </button>
+    <button class="nav-item" data-view="checks">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+      现场检查
+    </button>
+    <button class="nav-item" data-view="reminders">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M5 3L3 5M19 3l2 2"/></svg>
+      到期提醒<span class="nav-badge" id="nav-badge-remind" hidden></span>
+    </button>
 
-    <div class="nav-group">专项管理</div>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      职业健康
-    </a>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 01-12 0c0-3.5 3-7 6-11z"/></svg>
-      环境管理
-    </a>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M17.5 14c2.2.8 3.5 3 3.5 6"/></svg>
-      相关方管理
-    </a>
-
-    <div class="nav-group">系统</div>
-    <a class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
-      统计报表
-    </a>
-    <a class="nav-item">
+    <div class="nav-group">数据</div>
+    <button class="nav-item" data-view="export">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+      台账与月报
+    </button>
+    <button class="nav-item" data-view="settings">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.14-1.4l2-1.55-2-3.46-2.35.94a7 7 0 00-2.42-1.4L13.7 2.6h-3.4l-.39 2.53a7 7 0 00-2.42 1.4l-2.35-.94-2 3.46 2 1.55a7 7 0 000 2.8l-2 1.55 2 3.46 2.35-.94a7 7 0 002.42 1.4l.39 2.53h3.4l.39-2.53a7 7 0 002.42-1.4l2.35.94 2-3.46-2-1.55c.09-.45.14-.92.14-1.4z"/></svg>
       系统设置
-    </a>
+    </button>
   </aside>
 
   <!-- ============ 主区域 ============ -->
   <div class="main">
-
     <header class="topbar">
       <div class="search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>
-        <input type="search" placeholder="搜索隐患、风险点、培训记录…">
+        <input type="search" id="global-search" placeholder="搜索隐患描述 / 编号 / 责任人,回车跳转">
       </div>
       <div class="topbar-right">
         <button class="icon-btn" id="theme-toggle" title="切换深浅色">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        </button>
-        <button class="icon-btn" title="通知">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 19a2 2 0 004 0"/></svg>
-          <span class="dot"></span>
         </button>
         <div class="user">
           <div class="avatar">张</div>
@@ -494,231 +525,675 @@
 
     <main class="content">
 
-      <div class="page-head">
-        <h1 class="page-title">EHS 综合看板</h1>
-        <span class="page-date" id="page-date"></span>
-      </div>
+      <!-- ======== 工作台 ======== -->
+      <section class="view active" id="view-dashboard">
+        <div class="page-head">
+          <h1 class="page-title">工作台</h1>
+          <span class="page-date" id="page-date"></span>
+          <span style="margin-left:auto"><button class="btn primary" id="quick-add-btn">＋ 快速录入隐患</button></span>
+        </div>
+        <div class="banner" id="demo-banner" hidden>
+          当前显示的是<b>演示数据</b>,方便你先熟悉功能。开始正式使用前,到「系统设置 → 数据管理」一键清空即可。
+          <button class="btn sm" id="goto-settings-btn">前往设置</button>
+        </div>
 
-      <!-- 筛选行:作用于下方所有统计与图表 -->
-      <div class="filters">
-        <div class="seg" id="range-seg" role="group" aria-label="时间范围">
-          <button data-range="7d">近 7 天</button>
-          <button data-range="30d">近 30 天</button>
-          <button data-range="90d">近 90 天</button>
-          <button data-range="12m" class="on">近 12 个月</button>
+        <div class="filters">
+          <div class="seg" id="range-seg" role="group" aria-label="时间范围">
+            <button data-range="7d">近 7 天</button>
+            <button data-range="30d">近 30 天</button>
+            <button data-range="90d">近 90 天</button>
+            <button data-range="12m" class="on">近 12 个月</button>
+          </div>
+          <select id="dash-dept" aria-label="部门筛选"></select>
         </div>
-        <select id="dept-select" aria-label="部门筛选">
-          <option value="all">全部部门</option>
-          <option>生产一部</option>
-          <option>生产二部</option>
-          <option>仓储物流部</option>
-          <option>设备动力部</option>
-          <option>质检部</option>
-        </select>
-      </div>
 
-      <!-- KPI 行 -->
-      <section class="kpis" aria-label="关键指标">
-        <div class="card kpi hero">
-          <div class="kpi-label">安全运行天数</div>
-          <div class="kpi-value" id="kpi-days">328<span class="unit">天</span></div>
-          <div class="kpi-delta">上次可记录事故:2025-08-14</div>
+        <section class="kpis" id="kpi-row" aria-label="关键指标"></section>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">隐患趋势</div>
+                <div class="card-sub" id="trend-sub"></div>
+              </div>
+            </div>
+            <div class="legend">
+              <span class="key"><i class="line-key" style="border-color: var(--series-1)"></i>新增隐患</span>
+              <span class="key"><i class="line-key" style="border-color: var(--series-2)"></i>已闭环</span>
+            </div>
+            <div class="chart-wrap" id="trend-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">隐患类型分布</div>
+                <div class="card-sub">当前范围内新增</div>
+              </div>
+            </div>
+            <div class="chart-wrap" id="type-chart"></div>
+          </div>
         </div>
-        <div class="card kpi">
-          <div class="kpi-label">未整改隐患</div>
-          <div class="kpi-value" id="kpi-open">14</div>
-          <div class="kpi-delta"><span class="down-good">↓ 6</span> 较上期</div>
-        </div>
-        <div class="card kpi">
-          <div class="kpi-label">新增隐患</div>
-          <div class="kpi-value" id="kpi-new">587</div>
-          <div class="kpi-delta"><span class="down-good" id="kpi-new-delta">↓ 4.2%</span> 较上期</div>
-        </div>
-        <div class="card kpi">
-          <div class="kpi-label">隐患整改率</div>
-          <div class="kpi-value" id="kpi-rate">97.6<span class="unit">%</span></div>
-          <div class="kpi-delta"><span class="up-good">↑ 1.3%</span> 较上期</div>
-        </div>
-        <div class="card kpi">
-          <div class="kpi-label">培训完成率</div>
-          <div class="kpi-value">92.4<span class="unit">%</span></div>
-          <div class="kpi-delta"><span class="up-good">↑ 3.1%</span> 较上期</div>
+
+        <div class="grid-2-1">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">急需处理</div>
+                <div class="card-sub">未闭环隐患,按期限排序,可直接操作</div>
+              </div>
+              <button class="btn sm" data-goto="hazards">查看全部</button>
+            </div>
+            <div class="table-scroll">
+              <table id="urgent-table">
+                <thead><tr><th>隐患描述</th><th>部门</th><th>等级</th><th>期限</th><th>操作</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="col-stack">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">未整改隐患等级</div>
+                <span class="card-sub">共 <b id="risk-total"></b> 项</span>
+              </div>
+              <div id="risk-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">今日待办</div>
+                <span class="card-sub">自动生成,点击直达</span>
+              </div>
+              <ul class="todo" id="todo-list"></ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 图表行 -->
-      <div class="grid-2-1">
-        <div class="card">
+      <!-- ======== 隐患管理 ======== -->
+      <section class="view" id="view-hazards">
+        <div class="page-head">
+          <h1 class="page-title">隐患管理</h1>
+          <span class="page-note">录入一次,看板、台账、月报自动同步</span>
+        </div>
+
+        <div class="card" id="hazard-form-card">
           <div class="card-head">
-            <div>
-              <div class="card-title">隐患趋势</div>
-              <div class="card-sub" id="trend-sub">近 12 个月 · 新增 vs 已整改</div>
+            <div class="card-title" id="hazard-form-title">快速录入</div>
+            <span class="card-sub">选好等级会自动带出整改期限,可再改</span>
+          </div>
+          <form id="hazard-form">
+            <div class="form-grid">
+              <div class="field wide">
+                <label for="hf-desc">隐患描述 *</label>
+                <input type="text" id="hf-desc" required placeholder="例:3# 配电室电缆桥架接地线松脱">
+              </div>
+              <div class="field"><label for="hf-type">类型</label><select id="hf-type"></select></div>
+              <div class="field"><label for="hf-dept">部门</label><select id="hf-dept"></select></div>
+              <div class="field"><label for="hf-level">等级</label><select id="hf-level"></select></div>
+              <div class="field">
+                <label for="hf-owner">责任人</label>
+                <input type="text" id="hf-owner" list="owner-list" placeholder="姓名">
+                <datalist id="owner-list"></datalist>
+              </div>
+              <div class="field"><label for="hf-found">发现日期</label><input type="date" id="hf-found"></div>
+              <div class="field"><label for="hf-due">整改期限</label><input type="date" id="hf-due"></div>
             </div>
-          </div>
-          <div class="legend">
-            <span class="key"><i class="line-key" style="border-color: var(--series-1)"></i>新增隐患</span>
-            <span class="key"><i class="line-key" style="border-color: var(--series-2)"></i>已整改</span>
-          </div>
-          <div class="chart-wrap" id="trend-chart"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary" id="hf-submit">保存</button>
+              <button type="button" class="btn" id="hf-cancel" hidden>取消编辑</button>
+              <span class="form-hint">保存后自动生成编号并进入台账</span>
+            </div>
+          </form>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <div>
-              <div class="card-title">隐患类型分布</div>
-              <div class="card-sub">当前范围内累计</div>
-            </div>
+            <div class="card-title">隐患台账</div>
+            <span class="card-sub" id="hazard-count"></span>
           </div>
-          <div class="chart-wrap" id="type-chart"></div>
-        </div>
-      </div>
-
-      <!-- 表格 + 右侧栏 -->
-      <div class="grid-2-1">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">隐患整改跟踪</div>
-              <div class="card-sub">按整改期限排序</div>
+          <div class="filters">
+            <div class="seg" id="hz-status-seg">
+              <button data-st="all" class="on">全部</button>
+              <button data-st="open">未闭环</button>
+              <button data-st="overdue">已逾期</button>
+              <button data-st="closed">已闭环</button>
             </div>
-            <span class="card-sub" id="table-count"></span>
+            <select id="hz-dept"></select>
+            <input type="search" id="hz-search" placeholder="搜索描述 / 编号 / 责任人">
+            <button class="btn sm" id="hz-export">导出 CSV</button>
           </div>
           <div class="table-scroll">
             <table id="hazard-table">
               <thead>
-                <tr>
-                  <th>编号</th>
-                  <th>隐患描述</th>
-                  <th>部门</th>
-                  <th>风险等级</th>
-                  <th>责任人</th>
-                  <th>整改期限</th>
-                  <th>状态</th>
-                </tr>
+                <tr><th>编号</th><th>隐患描述</th><th>类型</th><th>部门</th><th>等级</th><th>责任人</th><th>期限</th><th>状态</th><th>操作</th></tr>
               </thead>
               <tbody></tbody>
             </table>
           </div>
+          <div class="form-actions" id="hz-more-wrap" hidden>
+            <button class="btn" id="hz-more">显示全部</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== 现场检查 ======== -->
+      <section class="view" id="view-checks">
+        <div class="page-head">
+          <h1 class="page-title">现场检查</h1>
+          <span class="page-note">按模板打勾即可,不合格项自动生成隐患,不用二次录入</span>
         </div>
 
-        <div class="col-stack">
+        <div id="check-home">
+          <div class="tpl-grid" id="tpl-grid"></div>
+
+          <div class="card" id="tpl-form-card" style="margin-top:12px">
+            <div class="card-head">
+              <div class="card-title">新建检查模板</div>
+              <span class="card-sub">检查项一行一条</span>
+            </div>
+            <form id="tpl-form">
+              <div class="form-grid">
+                <div class="field"><label for="tf-name">模板名称 *</label><input type="text" id="tf-name" required placeholder="例:车间综合日检"></div>
+                <div class="field"><label for="tf-freq">频次</label>
+                  <select id="tf-freq"><option value="日">每日</option><option value="周">每周</option><option value="月">每月</option></select>
+                </div>
+                <div class="field"><label for="tf-dept">默认部门</label><select id="tf-dept"></select></div>
+                <div class="field wide"><label for="tf-items">检查项 *</label><textarea id="tf-items" required placeholder="消防通道畅通无占用&#10;灭火器压力正常、在位&#10;……"></textarea></div>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn primary">创建模板</button></div>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <div class="card-head">
+              <div class="card-title">最近检查记录</div>
+              <span class="card-sub" id="check-rec-count"></span>
+            </div>
+            <div class="table-scroll">
+              <table id="check-rec-table">
+                <thead><tr><th>日期</th><th>检查表</th><th>检查项</th><th>合格</th><th>发现问题</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="check-run" hidden>
           <div class="card">
             <div class="card-head">
-              <div class="card-title">风险等级分布</div>
-              <span class="card-sub">共 <b id="risk-total"></b> 个风险点</span>
+              <div>
+                <div class="card-title" id="run-title"></div>
+                <div class="card-sub" id="run-sub"></div>
+              </div>
+              <div class="filters" style="margin:0">
+                <label class="form-hint" for="run-dept">问题归属部门</label>
+                <select id="run-dept"></select>
+              </div>
             </div>
-            <div id="risk-list"></div>
+            <div id="run-items"></div>
+            <div class="form-actions">
+              <button class="btn primary" id="run-submit">提交检查</button>
+              <button class="btn" id="run-cancel">取消</button>
+              <span class="form-hint">默认全部合格,只需把有问题的项点成"不合格"</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== 到期提醒 ======== -->
+      <section class="view" id="view-reminders">
+        <div class="page-head">
+          <h1 class="page-title">到期提醒</h1>
+          <span class="page-note">证照、检测、体检、演练……录一次,剩余天数自动倒计时,到期一键顺延</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title" id="rm-form-title">新增提醒</div></div>
+          <form id="rm-form">
+            <div class="form-grid">
+              <div class="field wide"><label for="rf-name">事项名称 *</label><input type="text" id="rf-name" required placeholder="例:灭火器年度维修检测"></div>
+              <div class="field"><label for="rf-cat">类别</label>
+                <select id="rf-cat">
+                  <option>证书证照</option><option>特种设备</option><option>消防设施</option>
+                  <option>职业健康</option><option>培训复训</option><option>应急演练</option><option>其他</option>
+                </select>
+              </div>
+              <div class="field"><label for="rf-due">到期日 *</label><input type="date" id="rf-due" required></div>
+              <div class="field"><label for="rf-cycle">周期(月)</label><input type="number" id="rf-cycle" min="0" value="12"></div>
+              <div class="field"><label for="rf-owner">责任人</label><input type="text" id="rf-owner" placeholder="姓名"></div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn primary" id="rf-submit">保存</button>
+              <button type="button" class="btn" id="rf-cancel" hidden>取消编辑</button>
+              <span class="form-hint">周期填 0 表示一次性事项,完成后自动移除</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">提醒清单</div>
+            <span class="card-sub" id="rm-count"></span>
+          </div>
+          <div class="table-scroll">
+            <table id="rm-table">
+              <thead><tr><th>事项</th><th>类别</th><th>到期日</th><th>剩余</th><th>责任人</th><th>操作</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== 台账与月报 ======== -->
+      <section class="view" id="view-export">
+        <div class="page-head">
+          <h1 class="page-title">台账与月报</h1>
+          <span class="page-note">台账、月报都从日常记录自动生成,不用再手工整理</span>
+        </div>
+
+        <div class="grid-1-1">
+          <div class="card">
+            <div class="card-head"><div class="card-title">台账导出(CSV,Excel 可直接打开)</div></div>
+            <div class="form-actions" style="margin-top:4px">
+              <button class="btn" id="exp-hazard">隐患排查治理台账</button>
+              <button class="btn" id="exp-check">现场检查记录台账</button>
+              <button class="btn" id="exp-remind">到期事项台账</button>
+            </div>
+            <p class="form-hint" style="margin-top:10px">列名、日期格式均按常见检查要求整理,导出后可直接归档或打印。</p>
           </div>
 
           <div class="card">
-            <div class="card-head">
-              <div class="card-title">待办事项</div>
-              <span class="card-sub">今日 4 项</span>
+            <div class="card-head"><div class="card-title">月度报告</div></div>
+            <div class="form-actions" style="margin-top:4px">
+              <input type="month" id="report-month">
+              <button class="btn primary" id="report-gen">生成报告</button>
             </div>
-            <ul class="todo" id="todo-list"></ul>
+            <p class="form-hint" style="margin-top:10px">自动汇总当月新增/闭环/逾期、分类型分部门统计、检查执行情况和下月到期事项,预览后可直接打印或另存 PDF。</p>
           </div>
         </div>
-      </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">数据备份</div><span class="card-sub" id="backup-stats"></span></div>
+          <div class="form-actions" style="margin-top:4px">
+            <button class="btn" id="backup-export">导出备份(JSON)</button>
+            <button class="btn" id="backup-import">导入备份</button>
+            <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          </div>
+          <p class="form-hint" style="margin-top:10px">数据保存在当前浏览器本地。换电脑、换浏览器前,先导出备份再导入即可无缝迁移;建议每周备份一次。</p>
+        </div>
+      </section>
+
+      <!-- ======== 系统设置 ======== -->
+      <section class="view" id="view-settings">
+        <div class="page-head"><h1 class="page-title">系统设置</h1></div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">基础信息</div></div>
+          <div class="form-grid">
+            <div class="field"><label for="set-org">单位 / 站点名称</label><input type="text" id="set-org"></div>
+            <div class="field"><label for="set-incident">上次可记录事故日期(用于安全运行天数)</label><input type="date" id="set-incident"></div>
+          </div>
+          <div class="form-actions"><button class="btn primary" id="set-save-base">保存</button></div>
+        </div>
+
+        <div class="grid-1-1" style="margin-top:12px">
+          <div class="card">
+            <div class="card-head"><div class="card-title">部门列表</div><span class="card-sub">一行一个</span></div>
+            <textarea id="set-depts" rows="7"></textarea>
+            <div class="form-actions"><button class="btn primary" id="set-save-depts">保存</button></div>
+          </div>
+          <div class="card" style="margin-top:0">
+            <div class="card-head"><div class="card-title">隐患类型</div><span class="card-sub">一行一个</span></div>
+            <textarea id="set-types" rows="7"></textarea>
+            <div class="form-actions"><button class="btn primary" id="set-save-types">保存</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">数据管理</div></div>
+          <div class="form-actions" style="margin-top:4px">
+            <button class="btn danger" id="set-clear">清空演示/业务数据,开始正式使用</button>
+            <button class="btn" id="set-demo">恢复演示数据</button>
+          </div>
+          <p class="form-hint" style="margin-top:10px">清空只删除隐患、检查记录和提醒事项,检查模板与设置会保留。操作前建议先到「台账与月报」导出一份备份。</p>
+        </div>
+      </section>
 
     </main>
   </div>
 </div>
 
+<div id="toast" role="status"></div>
+
+<div id="report-overlay">
+  <div class="report-actions">
+    <button class="btn primary" id="report-print">打印 / 另存 PDF</button>
+    <button class="btn" id="report-close" style="background:#fff;color:#111">关闭</button>
+  </div>
+  <div class="report-page" id="report-page"></div>
+</div>
+
 <script>
 (function () {
   "use strict";
+
+  /* ================= 基础工具 ================= */
   const $ = (sel, el) => (el || document).querySelector(sel);
+  const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
   const svgNS = "http://www.w3.org/2000/svg";
+
   function el(tag, attrs, parent) {
     const node = document.createElementNS(svgNS, tag);
     for (const k in attrs) node.setAttribute(k, attrs[k]);
     if (parent) parent.appendChild(node);
     return node;
   }
+  // 安全 DOM 构造:子节点一律按文本处理,杜绝注入
+  function h(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null) continue;
+      if (k === "class") node.className = v;
+      else if (k === "style") node.style.cssText = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      node.append(kid.nodeType ? kid : String(kid));
+    }
+    return node;
+  }
 
-  /* ---------- 日期与主题 ---------- */
-  const now = new Date();
-  $("#page-date").textContent = now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
+  const DAY = 86400000;
+  function today() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function fmt(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function parseD(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+  function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+  function addMonths(d, n) { const r = new Date(d); r.setMonth(r.getMonth() + n); return r; }
+  function daysUntil(s) { return Math.round((parseD(s) - today()) / DAY); }
+  function todayStr() { return fmt(today()); }
 
-  $("#theme-toggle").addEventListener("click", () => {
-    const root = document.documentElement;
-    const dark = root.dataset.theme === "dark" ||
-      (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-    root.dataset.theme = dark ? "light" : "dark";
-    renderAll();
-  });
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  /* ================= 常量 ================= */
+  const LEVELS = ["重大", "较大", "一般", "低"];
+  const LEVEL_DUE = { "重大": 1, "较大": 3, "一般": 7, "低": 15 };
+  const LEVEL_CLS = { "重大": "lv-critical", "较大": "lv-serious", "一般": "lv-warning", "低": "lv-low" };
+  const LEVEL_COLOR = { "重大": "--critical", "较大": "--serious", "一般": "--warning", "低": "--good" };
+  const LEVEL_TRACK = { "重大": "--critical-track", "较大": "--serious-track", "一般": "--warning-track", "低": "--good-track" };
+  const FREQ_DAYS = { "日": 1, "周": 7, "月": 30 };
+
+  const ICONS = {
+    octagon: '<path d="M8.2 2h7.6L21 7.2v7.6L15.8 20H8.2L3 14.8V7.2z" fill="none" stroke-width="2"/><path d="M12 7.5v5M12 15.5v.5" stroke-width="2" stroke-linecap="round"/>',
+    triangle: '<path d="M12 3.5l9 15.5H3z" fill="none" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 16.5v.5" stroke-width="2" stroke-linecap="round"/>',
+    diamond: '<path d="M12 2.8L21.2 12 12 21.2 2.8 12z" fill="none" stroke-width="2" stroke-linejoin="round"/>',
+    circle: '<circle cx="12" cy="12" r="8.5" fill="none" stroke-width="2"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    clock: '<circle cx="12" cy="12" r="8.5" fill="none" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke-width="2" stroke-linecap="round"/>'
+  };
+  const LEVEL_ICON = { "重大": "octagon", "较大": "triangle", "一般": "diamond", "低": "circle" };
+  function iconSvg(name, colorVar, cls) {
+    const s = document.createElementNS(svgNS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    if (cls) s.setAttribute("class", cls);
+    s.setAttribute("style", "stroke:var(" + colorVar + ");fill:none");
+    s.innerHTML = ICONS[name];
+    return s;
+  }
+
+  /* ================= 数据层 ================= */
+  const KEY = "lanqueEHS.v1";
+  let db;
+
+  function defaults() {
+    return {
+      meta: {
+        org: "蓝雀实业",
+        lastIncident: fmt(addDays(today(), -328)),
+        seq: {},
+        demo: false
+      },
+      depts: ["生产一部", "生产二部", "仓储物流部", "设备动力部", "质检部", "综合办公室"],
+      types: ["电气安全", "消防设施", "机械设备", "危化品", "作业行为", "职业健康", "环境保护", "其他"],
+      hazards: [],
+      checkTpls: [],
+      checkRecs: [],
+      reminders: []
+    };
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && Array.isArray(d.hazards)) return Object.assign(defaults(), d);
+      }
+    } catch (e) { /* 数据损坏时重建演示库 */ }
+    const d = seedDemo(defaults());
+    localStorage.setItem(KEY, JSON.stringify(d));
+    return d;
+  }
+
+  function nextHazardId() {
+    const y = today().getFullYear();
+    db.meta.seq[y] = (db.meta.seq[y] || 0) + 1;
+    return "YH-" + y + "-" + String(db.meta.seq[y]).padStart(4, "0");
+  }
 
   /* ---------- 演示数据 ---------- */
-  const DATA = {
-    "7d": {
-      sub: "近 7 天 · 新增 vs 已整改",
-      labels: ["7-2", "7-3", "7-4", "7-5", "7-6", "7-7", "7-8"],
-      added: [6, 9, 7, 4, 3, 8, 5],
-      fixed: [5, 7, 8, 5, 2, 7, 6],
-      kpi: { open: 14, added: 42, delta: "↓ 8.7%", rate: "95.2" }
-    },
-    "30d": {
-      sub: "近 30 天(按周汇总)· 新增 vs 已整改",
-      labels: ["第 1 周", "第 2 周", "第 3 周", "第 4 周", "本周"],
-      added: [38, 45, 41, 36, 12],
-      fixed: [35, 42, 44, 38, 10],
-      kpi: { open: 14, added: 172, delta: "↓ 5.5%", rate: "96.8" }
-    },
-    "90d": {
-      sub: "近 90 天(按月汇总)· 新增 vs 已整改",
-      labels: ["4 月", "5 月", "6 月", "7 月"],
-      added: [61, 55, 49, 42],
-      fixed: [58, 57, 51, 40],
-      kpi: { open: 14, added: 207, delta: "↓ 6.1%", rate: "97.1" }
-    },
-    "12m": {
-      sub: "近 12 个月 · 新增 vs 已整改",
-      labels: ["8月", "9月", "10月", "11月", "12月", "1月", "2月", "3月", "4月", "5月", "6月", "7月"],
-      added: [52, 48, 63, 57, 44, 51, 39, 58, 61, 55, 49, 42],
-      fixed: [49, 47, 60, 58, 46, 49, 41, 55, 58, 57, 51, 40],
-      kpi: { open: 14, added: 587, delta: "↓ 4.2%", rate: "97.6" }
-    }
-  };
-  let currentRange = "12m";
-
-  const TYPES = [
-    { name: "电气安全", value: 128 },
-    { name: "消防设施", value: 104 },
-    { name: "机械设备", value: 97 },
-    { name: "危化品", value: 73 },
-    { name: "作业行为", value: 65 },
-    { name: "其他", value: 38 }
-  ];
-
-  const RISKS = [
-    { name: "重大风险", count: 3, cls: "critical", color: "var(--critical)", track: "var(--critical-track)", icon: "octagon" },
-    { name: "较大风险", count: 11, cls: "serious", color: "var(--serious)", track: "var(--serious-track)", icon: "triangle" },
-    { name: "一般风险", count: 34, cls: "warning", color: "var(--warning)", track: "var(--warning-track)", icon: "diamond" },
-    { name: "低风险", count: 78, cls: "good", color: "var(--good)", track: "var(--good-track)", icon: "circle" }
-  ];
-
-  const HAZARDS = [
-    { id: "YH-2025-0712", desc: "3# 配电室电缆桥架接地线松脱", dept: "设备动力部", level: "重大", owner: "李建国", due: "2025-07-09", status: "待整改" },
-    { id: "YH-2025-0708", desc: "原料仓库东侧消防通道被托盘占用", dept: "仓储物流部", level: "较大", owner: "王芳", due: "2025-07-10", status: "整改中" },
-    { id: "YH-2025-0701", desc: "2# 生产线冲压机安全光栅响应延迟", dept: "生产一部", level: "较大", owner: "陈志强", due: "2025-07-12", status: "整改中" },
-    { id: "YH-2025-0695", desc: "危化品暂存间通风机皮带磨损", dept: "生产二部", level: "一般", owner: "刘敏", due: "2025-07-15", status: "整改中" },
-    { id: "YH-2025-0688", desc: "质检室试剂柜标签部分脱落", dept: "质检部", level: "低", owner: "赵倩", due: "2025-07-18", status: "已闭环" },
-    { id: "YH-2025-0684", desc: "叉车充电区未张贴禁烟标识", dept: "仓储物流部", level: "一般", owner: "王芳", due: "2025-07-06", status: "已闭环" }
-  ];
-
-  const TODOS = [
-    { text: "审批 3# 配电室隐患整改方案", meta: "隐患排查 · 李建国 提交", due: "今日 17:00", overdue: false, icon: "critical" },
-    { text: "组织月度消防应急演练", meta: "应急管理 · 全厂", due: "已逾期 1 天", overdue: true, icon: "serious" },
-    { text: "复核新员工三级安全教育记录", meta: "教育培训 · 12 人待复核", due: "明日", overdue: false, icon: "warning" },
-    { text: "签发 6 月环境监测月报", meta: "环境管理 · 月报", due: "本周五", overdue: false, icon: "good" }
-  ];
-
-  /* ---------- 工具 ---------- */
-  function cssVar(name) {
-    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
   }
-  // 整数友好刻度:从常用步长中选一个,使刻度数不超过 5
+
+  function seedDemo(d) {
+    const rnd = mulberry32(20260708);
+    const pick = arr => arr[Math.floor(rnd() * arr.length)];
+    const OWNERS = { "生产一部": ["陈志强", "周磊"], "生产二部": ["刘敏", "吴涛"], "仓储物流部": ["王芳", "孙健"], "设备动力部": ["李建国", "郑阳"], "质检部": ["赵倩"], "综合办公室": ["钱进"] };
+    const DESCS = {
+      "电气安全": ["配电柜门未关闭且无警示标识", "电缆桥架接地线松脱", "临时用电线路私拉乱接", "插座回路无漏电保护"],
+      "消防设施": ["消防通道被货物占用", "灭火器压力表指针在红区", "疏散指示灯不亮", "常闭式防火门被固定常开"],
+      "机械设备": ["冲压机安全光栅响应延迟", "砂轮机防护罩缺失", "皮带输送机护栏损坏", "行车限位开关失效"],
+      "危化品": ["危化品暂存间通风机皮带磨损", "氧气瓶与乙炔瓶同库存放", "化学品分装无二次容器", "MSDS 资料不齐全"],
+      "作业行为": ["高处作业未系安全带", "动火作业未办理作业票", "叉车行驶超速", "操作工未佩戴护目镜"],
+      "职业健康": ["噪声岗位员工未佩戴耳塞", "粉尘作业点局部排风失效", "职业危害告知卡缺失"],
+      "环境保护": ["危废暂存间标识不规范", "雨水口发现油污痕迹", "废气处理设施压差异常"],
+      "其他": ["安全警示标识脱落", "应急照明测试不通过"]
+    };
+    // 近一年约 110 条历史隐患,时间越近越密
+    const t0 = today();
+    const list = [];
+    for (let i = 0; i < 110; i++) {
+      const ago = Math.floor(Math.pow(rnd(), 1.3) * 380);
+      const found = addDays(t0, -ago);
+      const type = pick(d.types);
+      const dept = pick(d.depts);
+      const r = rnd();
+      const level = r < 0.05 ? "重大" : r < 0.2 ? "较大" : r < 0.62 ? "一般" : "低";
+      const due = addDays(found, LEVEL_DUE[level]);
+      let status = "已闭环", closed = null;
+      if (ago <= 20 && rnd() < 0.45) {
+        status = rnd() < 0.5 ? "待整改" : "整改中";
+      } else {
+        closed = addDays(due, Math.floor(rnd() * 3) - 1);
+        if (closed > t0) closed = t0;
+        if (closed < found) closed = found;
+      }
+      list.push({
+        desc: pick(DESCS[type]), type, dept, level,
+        owner: pick(OWNERS[dept]),
+        found: fmt(found), due: fmt(due),
+        status, closed: closed ? fmt(closed) : null,
+        source: rnd() < 0.4 ? "现场检查" : "日常上报"
+      });
+    }
+    // 固定几条可演示的近期项(含逾期)
+    list.push(
+      { desc: "3# 配电室电缆桥架接地线松脱", type: "电气安全", dept: "设备动力部", level: "重大", owner: "李建国", found: fmt(addDays(t0, -3)), due: fmt(addDays(t0, -2)), status: "整改中", closed: null, source: "现场检查" },
+      { desc: "原料仓库东侧消防通道被托盘占用", type: "消防设施", dept: "仓储物流部", level: "较大", owner: "王芳", found: fmt(addDays(t0, -4)), due: fmt(addDays(t0, -1)), status: "待整改", closed: null, source: "日常上报" },
+      { desc: "2# 生产线冲压机安全光栅响应延迟", type: "机械设备", dept: "生产一部", level: "较大", owner: "陈志强", found: fmt(addDays(t0, -1)), due: fmt(addDays(t0, 2)), status: "整改中", closed: null, source: "现场检查" }
+    );
+    list.sort((a, b) => a.found < b.found ? -1 : 1);
+    d.meta.seq = {};
+    d.hazards = list.map(x => {
+      const y = parseD(x.found).getFullYear();
+      d.meta.seq[y] = (d.meta.seq[y] || 0) + 1;
+      return Object.assign({ id: "YH-" + y + "-" + String(d.meta.seq[y]).padStart(4, "0") }, x);
+    });
+
+    d.checkTpls = [
+      { id: "T1", name: "车间综合日检", freq: "日", dept: "生产一部", items: ["消防通道畅通无占用", "灭火器压力正常、在位", "电气柜门关闭、无私拉乱接", "设备防护装置完好", "员工劳保用品佩戴齐全", "现场无跑冒滴漏", "安全警示标识完好", "应急照明正常"] },
+      { id: "T2", name: "消防设施周检", freq: "周", dept: "综合办公室", items: ["消火栓完好、有水压", "灭火器在有效期内", "疏散指示灯全部点亮", "常闭式防火门保持关闭", "消防泵房状态正常", "报警控制器无故障信息"] },
+      { id: "T3", name: "危化品库房周检", freq: "周", dept: "仓储物流部", items: ["通风系统运转正常", "温湿度在规定范围内", "双人双锁执行到位", "MSDS 齐全可随时取阅", "泄漏应急器材完好", "分类存放、无禁忌混存"] },
+      { id: "T4", name: "特种设备月检", freq: "月", dept: "设备动力部", items: ["行车吊钩、钢丝绳无异常", "叉车制动/灯光/喇叭正常", "压力表在检定有效期内", "安全阀铅封完好", "操作人员证件在有效期"] }
+    ];
+    d.checkRecs = [];
+    for (let i = 14; i >= 1; i--) {
+      const issues = rnd() < 0.25 ? 1 : 0;
+      d.checkRecs.push({ id: "R" + i, tplId: "T1", tplName: "车间综合日检", date: fmt(addDays(t0, -i)), total: 8, passed: 8 - issues, issues });
+    }
+    d.checkRecs.push(
+      { id: "RW1", tplId: "T2", tplName: "消防设施周检", date: fmt(addDays(t0, -6)), total: 6, passed: 5, issues: 1 },
+      { id: "RW2", tplId: "T3", tplName: "危化品库房周检", date: fmt(addDays(t0, -3)), total: 6, passed: 6, issues: 0 },
+      { id: "RM1", tplId: "T4", tplName: "特种设备月检", date: fmt(addDays(t0, -18)), total: 5, passed: 5, issues: 0 }
+    );
+
+    d.reminders = [
+      { id: "M1", name: "灭火器年度维修检测", cat: "消防设施", due: fmt(addDays(t0, -2)), cycle: 12, owner: "钱进" },
+      { id: "M2", name: "叉车司机证复审(孙健)", cat: "证书证照", due: fmt(addDays(t0, 12)), cycle: 24, owner: "王芳" },
+      { id: "M3", name: "噪声岗位职业健康体检", cat: "职业健康", due: fmt(addDays(t0, 25)), cycle: 12, owner: "赵倩" },
+      { id: "M4", name: "半年度综合应急演练", cat: "应急演练", due: fmt(addDays(t0, 41)), cycle: 6, owner: "张道然" },
+      { id: "M5", name: "行车使用登记定期检验", cat: "特种设备", due: fmt(addDays(t0, 88)), cycle: 12, owner: "李建国" },
+      { id: "M6", name: "新员工三级安全教育(7月入职)", cat: "培训复训", due: fmt(addDays(t0, 6)), cycle: 0, owner: "张道然" }
+    ];
+    d.meta.demo = true;
+    return d;
+  }
+
+  /* ================= 派生计算 ================= */
+  function isOpen(hz) { return hz.status !== "已闭环"; }
+  function isOverdue(hz) { return isOpen(hz) && daysUntil(hz.due) < 0; }
+
+  function inScopeHazards() {
+    const dept = state.dashDept;
+    return dept === "all" ? db.hazards : db.hazards.filter(x => x.dept === dept);
+  }
+
+  // 时间范围 → 分桶;新增按发现日、闭环按闭环日落桶
+  function buckets(range) {
+    const t0 = today();
+    const list = [];
+    if (range === "7d") {
+      for (let i = 6; i >= 0; i--) {
+        const s = addDays(t0, -i);
+        list.push({ label: (s.getMonth() + 1) + "-" + s.getDate(), from: s, to: s });
+      }
+      return { list, sub: "近 7 天 · 按日" };
+    }
+    if (range === "30d") {
+      for (let i = 4; i >= 0; i--) {
+        const from = addDays(t0, -(i * 6 + 5)), to = addDays(t0, -i * 6);
+        list.push({ label: (from.getMonth() + 1) + "-" + from.getDate(), from, to });
+      }
+      return { list, sub: "近 30 天 · 每 6 天一档,标签为起始日" };
+    }
+    const months = range === "90d" ? 3 : 12;
+    for (let i = months - 1; i >= 0; i--) {
+      const from = new Date(t0.getFullYear(), t0.getMonth() - i, 1);
+      const to = new Date(t0.getFullYear(), t0.getMonth() - i + 1, 0);
+      list.push({ label: (from.getMonth() + 1) + "月", from, to });
+    }
+    return { list, sub: (range === "90d" ? "近 3 个月" : "近 12 个月") + " · 按月" };
+  }
+
+  function trendData(range) {
+    const hz = inScopeHazards();
+    const bk = buckets(range);
+    const added = bk.list.map(b => hz.filter(x => { const f = parseD(x.found); return f >= b.from && f <= b.to; }).length);
+    const fixed = bk.list.map(b => hz.filter(x => {
+      if (!x.closed) return false;
+      const c = parseD(x.closed);
+      return c >= b.from && c <= b.to;
+    }).length);
+    return { labels: bk.list.map(b => b.label), added, fixed, sub: bk.sub + " · 新增 vs 已闭环" };
+  }
+
+  function rangeStats(range) {
+    const hz = inScopeHazards();
+    const from = buckets(range).list[0].from;
+    const len = Math.round((today() - from) / DAY) + 1;
+    const prevFrom = addDays(from, -len), prevTo = addDays(from, -1);
+    const inR = hz.filter(x => parseD(x.found) >= from);
+    const inPrev = hz.filter(x => { const f = parseD(x.found); return f >= prevFrom && f <= prevTo; });
+    const rate = arr => arr.length ? Math.round(arr.filter(x => !isOpen(x)).length / arr.length * 1000) / 10 : null;
+    return {
+      added: inR.length, prevAdded: inPrev.length,
+      rate: rate(inR), prevRate: rate(inPrev),
+      open: hz.filter(isOpen).length,
+      overdue: hz.filter(isOverdue).length
+    };
+  }
+
+  /* ================= 全局状态 ================= */
+  const state = {
+    view: "dashboard",
+    range: "12m",
+    dashDept: "all",
+    hzStatus: "all",
+    hzDept: "all",
+    hzSearch: "",
+    hzShowAll: false,
+    editHazard: null,
+    editReminder: null,
+    runTpl: null
+  };
+
+  /* ================= 视图切换 ================= */
+  const RENDER = {};
+  function switchView(v) {
+    state.view = v;
+    $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+    $$(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
+    (RENDER[v] || (() => {}))();
+    renderNavBadges();
+  }
+  $$(".nav-item").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+  document.addEventListener("click", ev => {
+    const go = ev.target.closest("[data-goto]");
+    if (go) switchView(go.dataset.goto);
+  });
+
+  function renderNavBadges() {
+    const overdueHz = db.hazards.filter(isOverdue).length;
+    const dueRemind = db.reminders.filter(r => daysUntil(r.due) <= 7).length;
+    setBadge("#nav-badge-todo", overdueHz + dueRemind + dueChecks().length);
+    setBadge("#nav-badge-hazard", overdueHz);
+    setBadge("#nav-badge-remind", dueRemind);
+  }
+  function setBadge(sel, n) {
+    const b = $(sel);
+    b.hidden = n === 0;
+    b.textContent = n;
+  }
+
+  /* ================= 图表 ================= */
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function niceScale(maxData) {
+    maxData = Math.max(1, maxData);
     const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500];
     for (const s of steps) {
       const count = Math.ceil(maxData / s);
@@ -728,9 +1203,8 @@
     return { step: s, max: s * 5, count: 5 };
   }
 
-  /* ---------- 折线图:隐患趋势 ---------- */
   function renderTrend() {
-    const d = DATA[currentRange];
+    const d = trendData(state.range);
     const wrap = $("#trend-chart");
     wrap.innerHTML = "";
     $("#trend-sub").textContent = d.sub;
@@ -745,7 +1219,6 @@
 
     const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "隐患趋势折线图" }, wrap);
 
-    // 网格与整数刻度
     for (let g = 0; g <= scale.count; g++) {
       const v = scale.step * g, gy = y(v);
       if (g > 0) el("line", { x1: pad.l, x2: W - pad.r, y1: gy, y2: gy, class: "gridline" }, svg);
@@ -754,7 +1227,6 @@
     }
     el("line", { x1: pad.l, x2: W - pad.r, y1: y(0), y2: y(0), class: "axisline" }, svg);
 
-    // X 轴标签(过密时隔位显示)
     const skip = Math.ceil(n / 12);
     d.labels.forEach((lb, i) => {
       if (i % skip !== 0 && i !== n - 1) return;
@@ -762,25 +1234,18 @@
       t.textContent = lb;
     });
 
-    // 面积水洗 + 折线 + 端点
     const series = [
-      { key: "added", cls: "s1", name: "新增隐患", vals: d.added },
-      { key: "fixed", cls: "s2", name: "已整改", vals: d.fixed }
+      { cls: "s1", name: "新增隐患", vals: d.added },
+      { cls: "s2", name: "已闭环", vals: d.fixed }
     ];
     series.forEach(s => {
       const pts = s.vals.map((v, i) => x(i) + "," + y(v)).join(" ");
-      el("polygon", {
-        points: pad.l + "," + y(0) + " " + pts + " " + x(n - 1) + "," + y(0),
-        class: s.cls + "-fill", opacity: "0.1"
-      }, svg);
-      el("polyline", {
-        points: pts, fill: "none", class: s.cls + "-line",
-        "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round"
-      }, svg);
+      el("polygon", { points: pad.l + "," + y(0) + " " + pts + " " + x(n - 1) + "," + y(0), class: s.cls + "-fill", opacity: "0.1" }, svg);
+      el("polyline", { points: pts, fill: "none", class: s.cls + "-line", "stroke-width": "2", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
       el("circle", { cx: x(n - 1), cy: y(s.vals[n - 1]), r: 4, class: s.cls + "-fill surface-ring" }, svg);
     });
 
-    // 末端直标:两标签相距过近时,以中点为轴上下分开,保持数值顺序
+    // 末端直标:相距过近时以中点为轴分开,保持数值顺序
     const labelYs = series.map(s => y(s.vals[n - 1]));
     if (Math.abs(labelYs[0] - labelYs[1]) < 13) {
       const mid = (labelYs[0] + labelYs[1]) / 2;
@@ -793,18 +1258,17 @@
       lbl.textContent = String(s.vals[n - 1]);
     });
 
-    // 悬停层:十字线 + 单一提示框列出全部系列
+    // 悬停:十字线 + 提示框一次列出全部系列
     const cross = el("line", { y1: pad.t, y2: pad.t + ih, class: "crosshair", visibility: "hidden" }, svg);
     const dots = series.map(s => el("circle", { r: 4, class: s.cls + "-fill surface-ring", visibility: "hidden" }, svg));
-    const tt = document.createElement("div");
-    tt.className = "tooltip";
+    const tt = h("div", { class: "tooltip" });
     wrap.appendChild(tt);
 
     const hit = el("rect", { x: pad.l, y: pad.t, width: iw, height: ih, fill: "transparent" }, svg);
     hit.addEventListener("pointermove", ev => {
       const box = svg.getBoundingClientRect();
       const sx = (ev.clientX - box.left) / box.width * W;
-      let i = Math.round((sx - pad.l) / (iw / (n - 1)));
+      let i = Math.round((sx - pad.l) / (iw / Math.max(1, n - 1)));
       i = Math.max(0, Math.min(n - 1, i));
       const cx = x(i);
       cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
@@ -815,24 +1279,13 @@
         dots[k].setAttribute("visibility", "visible");
       });
       tt.innerHTML = "";
-      const title = document.createElement("div");
-      title.className = "tt-title";
-      title.textContent = d.labels[i];
-      tt.appendChild(title);
-      series.forEach(s => {
-        const row = document.createElement("div");
-        row.className = "tt-row";
-        const key = document.createElement("i");
-        key.className = "tt-key";
-        key.style.borderColor = cssVar("--series-" + (s.cls === "s1" ? 1 : 2));
-        const name = document.createElement("span");
-        name.className = "tt-name";
-        name.textContent = s.name;
-        const val = document.createElement("span");
-        val.className = "tt-val";
-        val.textContent = String(s.vals[i]);
-        row.append(key, name, val);
-        tt.appendChild(row);
+      tt.append(h("div", { class: "tt-title" }, d.labels[i]));
+      series.forEach((s, k) => {
+        tt.append(h("div", { class: "tt-row" },
+          h("i", { class: "tt-key", style: "border-color:" + cssVar("--series-" + (k + 1)) }),
+          h("span", { class: "tt-name" }, s.name),
+          h("span", { class: "tt-val" }, s.vals[i])
+        ));
       });
       tt.style.display = "block";
       const px = cx / W * box.width;
@@ -848,182 +1301,909 @@
     });
   }
 
-  /* ---------- 条形图:隐患类型分布 ---------- */
-  function renderTypes() {
+  function renderTypeChart() {
     const wrap = $("#type-chart");
     wrap.innerHTML = "";
-    const W = 320, rowH = 36, padL = 68, padR = 44, padT = 8;
-    const H = padT + TYPES.length * rowH + 4;
-    const maxV = Math.max(...TYPES.map(t => t.value));
-    const iw = W - padL - padR;
+    const from = buckets(state.range).list[0].from;
+    const hz = inScopeHazards().filter(x => parseD(x.found) >= from);
+    if (!hz.length) {
+      wrap.append(h("div", { class: "empty-chart" }, "当前范围内暂无隐患记录"));
+      return;
+    }
+    const byType = {};
+    hz.forEach(x => { byType[x.type] = (byType[x.type] || 0) + 1; });
+    let items = Object.entries(byType).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+    if (items.length > 6) {
+      const rest = items.slice(5).reduce((s, x) => s + x.value, 0);
+      items = items.slice(0, 5).concat({ name: "其他", value: rest });
+    }
 
+    const W = 320, rowH = 36, padL = 68, padR = 44, padT = 8;
+    const H = padT + items.length * rowH + 4;
+    const maxV = Math.max(...items.map(t => t.value));
+    const iw = W - padL - padR;
     const svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "隐患类型分布条形图" }, wrap);
     el("line", { x1: padL, x2: padL, y1: padT, y2: H - 4, class: "axisline" }, svg);
 
-    const tt = document.createElement("div");
-    tt.className = "tooltip";
+    const tt = h("div", { class: "tooltip" });
     wrap.appendChild(tt);
 
-    TYPES.forEach((t, i) => {
+    items.forEach((t, i) => {
       const cy = padT + i * rowH + rowH / 2;
       const w = Math.max(4, t.value / maxV * iw);
       const cat = el("text", { x: padL - 8, y: cy + 4, "text-anchor": "end", class: "bar-cat" }, svg);
       cat.textContent = t.name;
-      // 16px 细条,数据端 4px 圆角、基线端方角(path 实现)
-      const h = 16, y0 = cy - h / 2, r = 4;
+      const hgt = 16, y0 = cy - hgt / 2, r = 4;
       const bar = el("path", {
-        d: "M" + padL + "," + y0 +
-           " h" + (w - r) + " a" + r + "," + r + " 0 0 1 " + r + "," + r +
-           " v" + (h - 2 * r) + " a" + r + "," + r + " 0 0 1 -" + r + "," + r +
-           " h-" + (w - r) + " z",
+        d: "M" + padL + "," + y0 + " h" + (w - r) + " a" + r + "," + r + " 0 0 1 " + r + "," + r +
+           " v" + (hgt - 2 * r) + " a" + r + "," + r + " 0 0 1 -" + r + "," + r + " h-" + (w - r) + " z",
         class: "bar-rect"
       }, svg);
       const val = el("text", { x: padL + w + 8, y: cy + 4, class: "bar-val" }, svg);
       val.textContent = String(t.value);
-      // 命中区域大于图形本身
       const hit = el("rect", { x: 0, y: padT + i * rowH, width: W, height: rowH, fill: "transparent" }, svg);
       hit.addEventListener("pointerenter", () => bar.classList.add("lift"));
       hit.addEventListener("pointerleave", () => { bar.classList.remove("lift"); tt.style.display = "none"; });
       hit.addEventListener("pointermove", ev => {
         const box = svg.getBoundingClientRect();
         tt.innerHTML = "";
-        const title = document.createElement("div");
-        title.className = "tt-title";
-        title.textContent = t.name;
-        const row = document.createElement("div");
-        row.className = "tt-row";
-        const name = document.createElement("span");
-        name.className = "tt-name";
-        name.textContent = "隐患数";
-        const v = document.createElement("span");
-        v.className = "tt-val";
-        v.textContent = String(t.value);
-        row.append(name, v);
-        tt.append(title, row);
+        tt.append(h("div", { class: "tt-title" }, t.name));
+        tt.append(h("div", { class: "tt-row" }, h("span", { class: "tt-name" }, "隐患数"), h("span", { class: "tt-val" }, t.value)));
         tt.style.display = "block";
         tt.style.left = Math.min(ev.clientX - box.left + 14, box.width - 130) + "px";
-        tt.style.right = "";
         tt.style.top = Math.max(0, (ev.clientY - box.top) - 34) + "px";
       });
     });
   }
 
-  /* ---------- 风险等级分布 ---------- */
-  const RISK_ICONS = {
-    octagon: '<path d="M8.2 2h7.6L21 7.2v7.6L15.8 20H8.2L3 14.8V7.2z" fill="none" stroke-width="2"/><path d="M12 7.5v5M12 15.5v.5" stroke-width="2" stroke-linecap="round"/>',
-    triangle: '<path d="M12 3.5l9 15.5H3z" fill="none" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 16.5v.5" stroke-width="2" stroke-linecap="round"/>',
-    diamond: '<path d="M12 2.8L21.2 12 12 21.2 2.8 12z" fill="none" stroke-width="2" stroke-linejoin="round"/>',
-    circle: '<circle cx="12" cy="12" r="8.5" fill="none" stroke-width="2"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-  };
-  function renderRisks() {
-    const list = $("#risk-list");
-    list.innerHTML = "";
-    const total = RISKS.reduce((s, r) => s + r.count, 0);
-    $("#risk-total").textContent = String(total);
-    const max = Math.max(...RISKS.map(r => r.count));
-    RISKS.forEach(r => {
-      const row = document.createElement("div");
-      row.className = "risk-row";
-      row.innerHTML =
-        '<svg class="risk-icon" viewBox="0 0 24 24" style="stroke:' + r.color + '">' + RISK_ICONS[r.icon] + "</svg>" +
-        '<span class="risk-name"></span>' +
-        '<span class="risk-meter" style="background:' + r.track + '"><i style="width:' + (r.count / max * 100).toFixed(1) + "%;background:" + r.color + '"></i></span>' +
-        '<span class="risk-count"></span>';
-      row.querySelector(".risk-name").textContent = r.name;
-      row.querySelector(".risk-count").textContent = String(r.count);
-      list.appendChild(row);
+  /* ================= 工作台 ================= */
+  function deltaSpan(cur, prev, upIsGood, unit) {
+    if (prev == null || cur == null || (prev === 0 && cur === 0)) return h("span", {}, "—");
+    const diff = Math.round((cur - prev) * 10) / 10;
+    if (diff === 0) return h("span", {}, "持平");
+    const up = diff > 0;
+    const cls = up === upIsGood ? (up ? "up-good" : "down-good") : (up ? "up-bad" : "down-bad");
+    return h("span", { class: cls }, (up ? "↑ " : "↓ ") + Math.abs(diff) + (unit || ""));
+  }
+
+  function renderKpis() {
+    const s = rangeStats(state.range);
+    const days = Math.max(0, Math.round((today() - parseD(db.meta.lastIncident)) / DAY));
+    const row = $("#kpi-row");
+    row.innerHTML = "";
+    row.append(
+      h("div", { class: "card kpi hero" },
+        h("div", { class: "kpi-label" }, "安全运行天数"),
+        h("div", { class: "kpi-value" }, days, h("span", { class: "unit" }, "天")),
+        h("div", { class: "kpi-delta" }, "自 " + db.meta.lastIncident + " 起")
+      ),
+      h("div", { class: "card kpi" },
+        h("div", { class: "kpi-label" }, "未闭环隐患"),
+        h("div", { class: "kpi-value" }, s.open),
+        h("div", { class: "kpi-delta" }, "全部未闭环,不受时间筛选影响")
+      ),
+      h("div", { class: "card kpi" + (s.overdue ? " alert" : "") },
+        h("div", { class: "kpi-label" }, "其中已逾期"),
+        h("div", { class: "kpi-value" }, s.overdue),
+        h("div", { class: "kpi-delta" }, s.overdue ? "需优先处理" : "暂无逾期")
+      ),
+      h("div", { class: "card kpi" },
+        h("div", { class: "kpi-label" }, "本期新增"),
+        h("div", { class: "kpi-value" }, s.added),
+        h("div", { class: "kpi-delta" }, deltaSpan(s.added, s.prevAdded, false), " 较上期")
+      ),
+      h("div", { class: "card kpi" },
+        h("div", { class: "kpi-label" }, "本期整改率"),
+        h("div", { class: "kpi-value" }, s.rate == null ? "—" : s.rate, s.rate == null ? "" : h("span", { class: "unit" }, "%")),
+        h("div", { class: "kpi-delta" }, deltaSpan(s.rate, s.prevRate, true, "%"), " 较上期")
+      )
+    );
+  }
+
+  function dueTag(hz) {
+    const d = daysUntil(hz.due);
+    if (!isOpen(hz)) return h("span", { class: "due-tag ok" }, hz.due);
+    if (d < 0) return h("span", { class: "due-tag overdue" }, hz.due + " · 逾期 " + (-d) + " 天");
+    if (d === 0) return h("span", { class: "due-tag soon" }, "今天到期");
+    if (d <= 3) return h("span", { class: "due-tag soon" }, hz.due + " · 剩 " + d + " 天");
+    return h("span", { class: "due-tag ok" }, hz.due);
+  }
+  function levelTag(level) { return h("span", { class: "level-tag " + LEVEL_CLS[level] }, level); }
+
+  function hazardAction(hz, compact) {
+    const btns = [];
+    if (hz.status === "待整改") btns.push(h("button", { class: "btn sm", onclick: () => setStatus(hz, "整改中") }, "开始整改"));
+    if (isOpen(hz)) btns.push(h("button", { class: "btn sm primary", onclick: () => setStatus(hz, "已闭环") }, "闭环"));
+    if (!compact) {
+      btns.push(h("button", { class: "btn sm", onclick: () => editHazard(hz) }, "编辑"));
+      btns.push(h("button", { class: "btn sm danger", onclick: () => removeHazard(hz) }, "删除"));
+    }
+    return btns;
+  }
+  function setStatus(hz, st) {
+    hz.status = st;
+    hz.closed = st === "已闭环" ? todayStr() : null;
+    save();
+    rerenderCurrent();
+    renderNavBadges();
+    toast(st === "已闭环" ? "已闭环:" + hz.id : "已标记整改中");
+  }
+  function removeHazard(hz) {
+    if (!confirm("确定删除隐患 " + hz.id + "?\n" + hz.desc)) return;
+    db.hazards = db.hazards.filter(x => x !== hz);
+    save();
+    rerenderCurrent();
+    renderNavBadges();
+    toast("已删除 " + hz.id);
+  }
+
+  function renderUrgent() {
+    const tbody = $("#urgent-table tbody");
+    tbody.innerHTML = "";
+    const list = db.hazards.filter(isOpen).sort((a, b) => a.due < b.due ? -1 : 1).slice(0, 6);
+    if (!list.length) {
+      tbody.append(h("tr", { class: "empty-row" }, h("td", { colspan: "5" }, "没有未闭环的隐患")));
+      return;
+    }
+    list.forEach(hz => {
+      tbody.append(h("tr", {},
+        h("td", { class: "desc-cell" }, hz.desc),
+        h("td", {}, hz.dept),
+        h("td", {}, levelTag(hz.level)),
+        h("td", {}, dueTag(hz)),
+        h("td", { class: "actions" }, hazardAction(hz, true))
+      ));
     });
   }
 
-  /* ---------- 待办 ---------- */
-  const TODO_ICONS = {
-    critical: ['var(--critical)', RISK_ICONS.octagon],
-    serious: ['var(--serious)', RISK_ICONS.triangle],
-    warning: ['var(--warning)', RISK_ICONS.diamond],
-    good: ['var(--good)', RISK_ICONS.circle]
-  };
+  function renderRiskDist() {
+    const list = $("#risk-list");
+    list.innerHTML = "";
+    const open = db.hazards.filter(isOpen);
+    $("#risk-total").textContent = open.length;
+    const max = Math.max(1, ...LEVELS.map(lv => open.filter(x => x.level === lv).length));
+    LEVELS.forEach(lv => {
+      const count = open.filter(x => x.level === lv).length;
+      list.append(h("div", { class: "risk-row" },
+        iconSvg(LEVEL_ICON[lv], LEVEL_COLOR[lv], "risk-icon"),
+        h("span", { class: "risk-name" }, lv),
+        h("span", { class: "risk-meter", style: "background:var(" + LEVEL_TRACK[lv] + ")" },
+          h("i", { style: "width:" + (count / max * 100).toFixed(1) + "%;background:var(" + LEVEL_COLOR[lv] + ")" })),
+        h("span", { class: "risk-count" }, count)
+      ));
+    });
+  }
+
+  function dueChecks() {
+    return db.checkTpls.filter(t => {
+      const recs = db.checkRecs.filter(r => r.tplId === t.id);
+      if (!recs.length) return true;
+      const last = recs.reduce((m, r) => r.date > m ? r.date : m, "0000");
+      return Math.round((today() - parseD(last)) / DAY) >= FREQ_DAYS[t.freq];
+    });
+  }
+
   function renderTodos() {
     const ul = $("#todo-list");
     ul.innerHTML = "";
-    TODOS.forEach(t => {
-      const li = document.createElement("li");
-      const ic = TODO_ICONS[t.icon];
-      li.innerHTML =
-        '<svg class="t-icon" viewBox="0 0 24 24" style="stroke:' + ic[0] + '">' + ic[1] + "</svg>" +
-        '<div><div class="t-text"></div><div class="t-meta"></div></div>' +
-        '<span class="t-due' + (t.overdue ? " overdue" : "") + '"></span>';
-      li.querySelector(".t-text").textContent = t.text;
-      li.querySelector(".t-meta").textContent = t.meta;
-      li.querySelector(".t-due").textContent = t.due;
-      ul.appendChild(li);
+    const items = [];
+    const overdue = db.hazards.filter(isOverdue);
+    if (overdue.length) items.push({
+      icon: "octagon", color: "--critical",
+      text: "处理逾期隐患 " + overdue.length + " 项",
+      meta: "最早期限 " + overdue.reduce((m, x) => x.due < m ? x.due : m, "9999-99-99"),
+      due: "逾期", overdue: true, view: "hazards",
+      act: () => { state.hzStatus = "overdue"; }
+    });
+    const dueSoon = db.hazards.filter(x => isOpen(x) && daysUntil(x.due) >= 0 && daysUntil(x.due) <= 1);
+    if (dueSoon.length) items.push({
+      icon: "triangle", color: "--serious",
+      text: "今明两天到期隐患 " + dueSoon.length + " 项",
+      meta: "抓紧催办整改", due: "紧急", view: "hazards",
+      act: () => { state.hzStatus = "open"; }
+    });
+    dueChecks().forEach(t => items.push({
+      icon: "diamond", color: "--warning",
+      text: "执行『" + t.name + "』",
+      meta: "每" + t.freq + "一次,已到检查时间", due: "待检", view: "checks"
+    }));
+    db.reminders.filter(r => daysUntil(r.due) <= 7).sort((a, b) => a.due < b.due ? -1 : 1).forEach(r => {
+      const d = daysUntil(r.due);
+      items.push({
+        icon: d < 0 ? "octagon" : "clock", color: d < 0 ? "--critical" : "--warning",
+        text: r.name, meta: r.cat + (r.owner ? " · " + r.owner : ""),
+        due: d < 0 ? "逾期 " + (-d) + " 天" : d === 0 ? "今天" : d + " 天后",
+        overdue: d < 0, view: "reminders"
+      });
+    });
+    if (!items.length) {
+      ul.append(h("li", {}, iconSvg("circle", "--good", "t-icon"), h("div", {}, h("div", { class: "t-text" }, "今日无待办,一切正常"))));
+      return;
+    }
+    items.slice(0, 7).forEach(it => {
+      ul.append(h("li", { onclick: () => { if (it.act) it.act(); switchView(it.view); } },
+        iconSvg(it.icon, it.color, "t-icon"),
+        h("div", {}, h("div", { class: "t-text" }, it.text), h("div", { class: "t-meta" }, it.meta)),
+        h("span", { class: "t-due" + (it.overdue ? " overdue" : "") }, it.due)
+      ));
     });
   }
 
-  /* ---------- 隐患表格 ---------- */
-  const LEVEL_CLS = { "重大": "lv-critical", "较大": "lv-serious", "一般": "lv-warning", "低": "lv-low" };
-  const STATUS_META = {
-    "待整改": ["b-critical", "var(--critical)", RISK_ICONS.octagon],
-    "整改中": ["b-warning", "currentColor", RISK_ICONS.diamond],
-    "已闭环": ["b-good", "currentColor", RISK_ICONS.circle]
+  RENDER.dashboard = function () {
+    $("#demo-banner").hidden = !db.meta.demo;
+    const sel = $("#dash-dept");
+    sel.innerHTML = "";
+    sel.append(h("option", { value: "all" }, "全部部门"));
+    db.depts.forEach(dp => sel.append(h("option", { value: dp }, dp)));
+    sel.value = state.dashDept === "all" || db.depts.includes(state.dashDept) ? state.dashDept : "all";
+    renderKpis();
+    renderTrend();
+    renderTypeChart();
+    renderUrgent();
+    renderRiskDist();
+    renderTodos();
   };
-  function renderTable() {
-    const dept = $("#dept-select").value;
-    const rows = HAZARDS.filter(h => dept === "all" || h.dept === dept);
-    const tbody = $("#hazard-table tbody");
-    tbody.innerHTML = "";
-    $("#table-count").textContent = "共 " + rows.length + " 条";
-    rows.forEach(h => {
-      const tr = document.createElement("tr");
-      const sm = STATUS_META[h.status];
-      tr.innerHTML =
-        '<td class="num"></td>' +
-        '<td class="desc"></td>' +
-        "<td></td>" +
-        '<td><span class="level-tag ' + LEVEL_CLS[h.level] + '"></span></td>' +
-        "<td></td>" +
-        '<td class="num"></td>' +
-        '<td><span class="badge ' + sm[0] + '"><svg viewBox="0 0 24 24" style="stroke:' + sm[1] + '" fill="none">' + sm[2] + "</svg><span></span></span></td>";
-      const tds = tr.querySelectorAll("td");
-      tds[0].textContent = h.id;
-      tds[1].textContent = h.desc;
-      tds[2].textContent = h.dept;
-      tr.querySelector(".level-tag").textContent = h.level + "风险";
-      tds[4].textContent = h.owner;
-      tds[5].textContent = h.due;
-      tr.querySelector(".badge span:last-child").textContent = h.status;
-      tbody.appendChild(tr);
-    });
-  }
-
-  /* ---------- KPI 与筛选联动 ---------- */
-  function renderKpis() {
-    const k = DATA[currentRange].kpi;
-    $("#kpi-open").textContent = String(k.open);
-    $("#kpi-new").textContent = String(k.added);
-    $("#kpi-new-delta").textContent = k.delta;
-    $("#kpi-rate").innerHTML = k.rate + '<span class="unit">%</span>';
-  }
 
   $("#range-seg").addEventListener("click", ev => {
     const btn = ev.target.closest("button[data-range]");
     if (!btn) return;
     $("#range-seg .on").classList.remove("on");
     btn.classList.add("on");
-    currentRange = btn.dataset.range;
-    renderKpis();
-    renderTrend();
+    state.range = btn.dataset.range;
+    renderKpis(); renderTrend(); renderTypeChart();
   });
-  $("#dept-select").addEventListener("change", renderTable);
+  $("#dash-dept").addEventListener("change", ev => {
+    state.dashDept = ev.target.value;
+    renderKpis(); renderTrend(); renderTypeChart();
+  });
+  $("#quick-add-btn").addEventListener("click", () => {
+    switchView("hazards");
+    $("#hf-desc").focus();
+  });
+  $("#goto-settings-btn").addEventListener("click", () => switchView("settings"));
 
-  function renderAll() {
-    renderKpis();
-    renderTrend();
-    renderTypes();
-    renderRisks();
-    renderTodos();
-    renderTable();
+  /* ================= 隐患管理 ================= */
+  function fillSelect(sel, options, withAll) {
+    const cur = sel.value;
+    sel.innerHTML = "";
+    if (withAll) sel.append(h("option", { value: "all" }, withAll));
+    options.forEach(o => sel.append(h("option", { value: o }, o)));
+    if (cur && (cur === "all" || options.includes(cur))) sel.value = cur;
   }
-  renderAll();
+
+  let dueDirty = false;
+  function autoDue() {
+    if (dueDirty) return;
+    const found = $("#hf-found").value || todayStr();
+    $("#hf-due").value = fmt(addDays(parseD(found), LEVEL_DUE[$("#hf-level").value]));
+  }
+  $("#hf-level").addEventListener("change", autoDue);
+  $("#hf-found").addEventListener("change", autoDue);
+  $("#hf-due").addEventListener("input", () => { dueDirty = true; });
+
+  function resetHazardForm() {
+    state.editHazard = null;
+    dueDirty = false;
+    $("#hazard-form").reset();
+    $("#hf-found").value = todayStr();
+    autoDue();
+    $("#hazard-form-title").textContent = "快速录入";
+    $("#hf-submit").textContent = "保存";
+    $("#hf-cancel").hidden = true;
+  }
+  function editHazard(hz) {
+    switchView("hazards");
+    state.editHazard = hz;
+    dueDirty = true;
+    $("#hf-desc").value = hz.desc;
+    $("#hf-type").value = hz.type;
+    $("#hf-dept").value = hz.dept;
+    $("#hf-level").value = hz.level;
+    $("#hf-owner").value = hz.owner || "";
+    $("#hf-found").value = hz.found;
+    $("#hf-due").value = hz.due;
+    $("#hazard-form-title").textContent = "编辑 " + hz.id;
+    $("#hf-submit").textContent = "保存修改";
+    $("#hf-cancel").hidden = false;
+    $("#hf-desc").focus();
+  }
+  $("#hf-cancel").addEventListener("click", resetHazardForm);
+
+  $("#hazard-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const data = {
+      desc: $("#hf-desc").value.trim(),
+      type: $("#hf-type").value,
+      dept: $("#hf-dept").value,
+      level: $("#hf-level").value,
+      owner: $("#hf-owner").value.trim(),
+      found: $("#hf-found").value || todayStr(),
+      due: $("#hf-due").value || fmt(addDays(today(), LEVEL_DUE[$("#hf-level").value]))
+    };
+    if (!data.desc) return;
+    if (state.editHazard) {
+      Object.assign(state.editHazard, data);
+      toast("已更新 " + state.editHazard.id);
+    } else {
+      const hz = Object.assign({ id: nextHazardId(), status: "待整改", closed: null, source: "日常上报" }, data);
+      db.hazards.push(hz);
+      toast("已录入,编号 " + hz.id);
+    }
+    save();
+    resetHazardForm();
+    renderHazardTable();
+    renderNavBadges();
+  });
+
+  function hazardFiltered() {
+    const q = state.hzSearch.trim().toLowerCase();
+    return db.hazards.filter(hz => {
+      if (state.hzStatus === "open" && !isOpen(hz)) return false;
+      if (state.hzStatus === "overdue" && !isOverdue(hz)) return false;
+      if (state.hzStatus === "closed" && isOpen(hz)) return false;
+      if (state.hzDept !== "all" && hz.dept !== state.hzDept) return false;
+      if (q && !(hz.desc + hz.id + (hz.owner || "")).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function statusBadge(hz) {
+    if (hz.status === "已闭环") return h("span", { class: "badge b-good" }, iconSvg("circle", "--good"), "已闭环");
+    if (isOverdue(hz)) return h("span", { class: "badge b-critical" }, iconSvg("octagon", "--critical"), "逾期未闭环");
+    if (hz.status === "整改中") return h("span", { class: "badge b-warning" }, iconSvg("diamond", "--warning"), "整改中");
+    return h("span", { class: "badge b-critical" }, iconSvg("triangle", "--critical"), "待整改");
+  }
+
+  function renderHazardTable() {
+    const tbody = $("#hazard-table tbody");
+    tbody.innerHTML = "";
+    let list = hazardFiltered().sort((a, b) => {
+      const ao = isOpen(a), bo = isOpen(b);
+      if (ao !== bo) return ao ? -1 : 1;
+      if (ao) return a.due < b.due ? -1 : 1;
+      return (b.closed || "") < (a.closed || "") ? -1 : 1;
+    });
+    $("#hazard-count").textContent = "共 " + list.length + " 条";
+    const CAP = 30;
+    $("#hz-more-wrap").hidden = state.hzShowAll || list.length <= CAP;
+    if (!state.hzShowAll && list.length > CAP) list = list.slice(0, CAP);
+    if (!list.length) {
+      tbody.append(h("tr", { class: "empty-row" }, h("td", { colspan: "9" }, "没有符合条件的记录")));
+      return;
+    }
+    list.forEach(hz => {
+      tbody.append(h("tr", {},
+        h("td", { class: "num" }, hz.id),
+        h("td", { class: "desc-cell" }, hz.desc),
+        h("td", {}, hz.type),
+        h("td", {}, hz.dept),
+        h("td", {}, levelTag(hz.level)),
+        h("td", {}, hz.owner || "—"),
+        h("td", {}, dueTag(hz)),
+        h("td", {}, statusBadge(hz)),
+        h("td", { class: "actions" }, hazardAction(hz, false))
+      ));
+    });
+  }
+
+  RENDER.hazards = function () {
+    fillSelect($("#hf-type"), db.types);
+    fillSelect($("#hf-dept"), db.depts);
+    fillSelect($("#hf-level"), LEVELS);
+    fillSelect($("#hz-dept"), db.depts, "全部部门");
+    $("#hz-dept").value = state.hzDept;
+    $("#hz-search").value = state.hzSearch;
+    $$("#hz-status-seg button").forEach(b => b.classList.toggle("on", b.dataset.st === state.hzStatus));
+    const dl = $("#owner-list");
+    dl.innerHTML = "";
+    [...new Set(db.hazards.map(x => x.owner).filter(Boolean))].forEach(o => dl.append(h("option", { value: o })));
+    if (!$("#hf-found").value) { $("#hf-found").value = todayStr(); autoDue(); }
+    renderHazardTable();
+  };
+
+  $("#hz-status-seg").addEventListener("click", ev => {
+    const btn = ev.target.closest("button[data-st]");
+    if (!btn) return;
+    state.hzStatus = btn.dataset.st;
+    state.hzShowAll = false;
+    $$("#hz-status-seg button").forEach(b => b.classList.toggle("on", b === btn));
+    renderHazardTable();
+  });
+  $("#hz-dept").addEventListener("change", ev => { state.hzDept = ev.target.value; renderHazardTable(); });
+  $("#hz-search").addEventListener("input", ev => { state.hzSearch = ev.target.value; renderHazardTable(); });
+  $("#hz-more").addEventListener("click", () => { state.hzShowAll = true; renderHazardTable(); });
+  $("#hz-export").addEventListener("click", exportHazardCSV);
+
+  $("#global-search").addEventListener("keydown", ev => {
+    if (ev.key !== "Enter") return;
+    state.hzSearch = ev.target.value;
+    state.hzStatus = "all";
+    switchView("hazards");
+  });
+
+  /* ================= 现场检查 ================= */
+  function tplLastRun(t) {
+    const recs = db.checkRecs.filter(r => r.tplId === t.id);
+    return recs.length ? recs.reduce((m, r) => r.date > m ? r.date : m, "0000") : null;
+  }
+
+  function renderTplGrid() {
+    const grid = $("#tpl-grid");
+    grid.innerHTML = "";
+    if (!db.checkTpls.length) {
+      grid.append(h("div", { class: "card" }, h("p", { class: "form-hint" }, "还没有检查模板,先在下方创建一个吧。")));
+    }
+    db.checkTpls.forEach(t => {
+      const last = tplLastRun(t);
+      const overdue = !last || Math.round((today() - parseD(last)) / DAY) >= FREQ_DAYS[t.freq];
+      grid.append(h("div", { class: "card tpl-card" },
+        h("div", {}, h("span", { class: "tpl-name" }, t.name), h("span", { class: "freq-tag" }, "每" + t.freq)),
+        h("div", { class: "tpl-meta" }, t.items.length + " 个检查项 · 默认部门:" + t.dept),
+        h("div", { class: "tpl-meta" },
+          last ? "上次检查:" + last + " " : "尚未检查过 ",
+          overdue ? h("span", { class: "due-tag soon" }, "· 待检") : h("span", { class: "due-tag ok" }, "· 已按时")
+        ),
+        h("div", { class: "tpl-actions" },
+          h("button", { class: "btn sm primary", onclick: () => startRun(t) }, "开始检查"),
+          h("button", { class: "btn sm danger", onclick: () => {
+            if (!confirm("删除模板『" + t.name + "』?已有的检查记录会保留。")) return;
+            db.checkTpls = db.checkTpls.filter(x => x !== t);
+            save(); renderTplGrid(); renderNavBadges();
+          } }, "删除")
+        )
+      ));
+    });
+  }
+
+  function renderCheckRecs() {
+    const tbody = $("#check-rec-table tbody");
+    tbody.innerHTML = "";
+    const recs = [...db.checkRecs].sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 10);
+    $("#check-rec-count").textContent = "共 " + db.checkRecs.length + " 次,显示最近 " + recs.length + " 次";
+    if (!recs.length) {
+      tbody.append(h("tr", { class: "empty-row" }, h("td", { colspan: "5" }, "暂无检查记录")));
+      return;
+    }
+    recs.forEach(r => {
+      tbody.append(h("tr", {},
+        h("td", { class: "num" }, r.date),
+        h("td", {}, r.tplName),
+        h("td", { class: "num" }, r.total),
+        h("td", { class: "num" }, r.passed),
+        h("td", {}, r.issues ? h("span", { class: "due-tag overdue" }, r.issues + " 项,已转隐患") : h("span", { class: "due-tag ok" }, "无"))
+      ));
+    });
+  }
+
+  function startRun(tpl) {
+    state.runTpl = tpl;
+    $("#check-home").hidden = true;
+    $("#check-run").hidden = false;
+    $("#run-title").textContent = tpl.name;
+    $("#run-sub").textContent = todayStr() + " · 共 " + tpl.items.length + " 项";
+    fillSelect($("#run-dept"), db.depts);
+    $("#run-dept").value = tpl.dept;
+    const box = $("#run-items");
+    box.innerHTML = "";
+    tpl.items.forEach((item, idx) => {
+      const row = h("div", { class: "check-item", "data-idx": idx },
+        h("span", { class: "ci-name" }, (idx + 1) + ". " + item),
+        h("div", { class: "toggle" },
+          h("button", { type: "button", class: "on-pass", "data-v": "pass" }, "合格"),
+          h("button", { type: "button", "data-v": "fail" }, "不合格")
+        ),
+        h("div", { class: "ci-extra" },
+          h("input", { type: "text", placeholder: "问题描述(留空则用检查项内容)" }),
+          h("select", { class: "ci-level" }, ...LEVELS.map(lv => {
+            const o = h("option", { value: lv }, lv);
+            if (lv === "一般") o.selected = true;
+            return o;
+          })),
+          h("input", { type: "text", class: "ci-owner", placeholder: "责任人", style: "max-width:120px" })
+        )
+      );
+      row.querySelector(".toggle").addEventListener("click", ev => {
+        const b = ev.target.closest("button");
+        if (!b) return;
+        const fail = b.dataset.v === "fail";
+        row.classList.toggle("failed", fail);
+        row.querySelectorAll(".toggle button").forEach(x => { x.className = ""; });
+        b.className = fail ? "on-fail" : "on-pass";
+      });
+      box.append(row);
+    });
+  }
+  function exitRun() {
+    state.runTpl = null;
+    $("#check-run").hidden = true;
+    $("#check-home").hidden = false;
+    renderTplGrid();
+    renderCheckRecs();
+    renderNavBadges();
+  }
+  $("#run-cancel").addEventListener("click", exitRun);
+
+  $("#run-submit").addEventListener("click", () => {
+    const tpl = state.runTpl;
+    if (!tpl) return;
+    let issues = 0;
+    $$("#run-items .check-item").forEach(row => {
+      if (!row.classList.contains("failed")) return;
+      issues++;
+      const idx = Number(row.dataset.idx);
+      const desc = row.querySelector(".ci-extra input").value.trim() || (tpl.name + ":" + tpl.items[idx]);
+      const level = row.querySelector(".ci-level").value;
+      db.hazards.push({
+        id: nextHazardId(),
+        desc, type: guessType(tpl.name), dept: $("#run-dept").value, level,
+        owner: row.querySelector(".ci-owner").value.trim(),
+        found: todayStr(), due: fmt(addDays(today(), LEVEL_DUE[level])),
+        status: "待整改", closed: null, source: "现场检查"
+      });
+    });
+    db.checkRecs.push({
+      id: "R" + Date.now(),
+      tplId: tpl.id, tplName: tpl.name, date: todayStr(),
+      total: tpl.items.length, passed: tpl.items.length - issues, issues
+    });
+    save();
+    exitRun();
+    toast(issues ? "检查完成,自动生成 " + issues + " 条隐患" : "检查完成,全部合格");
+  });
+
+  function guessType(name) {
+    if (name.includes("消防")) return "消防设施";
+    if (name.includes("危化") || name.includes("化学")) return "危化品";
+    if (name.includes("特种") || name.includes("设备")) return "机械设备";
+    return db.types.includes("其他") ? "其他" : db.types[db.types.length - 1];
+  }
+
+  $("#tpl-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const items = $("#tf-items").value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!items.length) return;
+    db.checkTpls.push({
+      id: "T" + Date.now(),
+      name: $("#tf-name").value.trim(),
+      freq: $("#tf-freq").value,
+      dept: $("#tf-dept").value,
+      items
+    });
+    save();
+    $("#tpl-form").reset();
+    renderTplGrid();
+    renderNavBadges();
+    toast("模板已创建");
+  });
+
+  RENDER.checks = function () {
+    fillSelect($("#tf-dept"), db.depts);
+    $("#check-run").hidden = true;
+    $("#check-home").hidden = false;
+    renderTplGrid();
+    renderCheckRecs();
+  };
+
+  /* ================= 到期提醒 ================= */
+  function resetReminderForm() {
+    state.editReminder = null;
+    $("#rm-form").reset();
+    $("#rf-cycle").value = 12;
+    $("#rm-form-title").textContent = "新增提醒";
+    $("#rf-submit").textContent = "保存";
+    $("#rf-cancel").hidden = true;
+  }
+  $("#rf-cancel").addEventListener("click", resetReminderForm);
+
+  $("#rm-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const data = {
+      name: $("#rf-name").value.trim(),
+      cat: $("#rf-cat").value,
+      due: $("#rf-due").value,
+      cycle: Math.max(0, Number($("#rf-cycle").value) || 0),
+      owner: $("#rf-owner").value.trim()
+    };
+    if (!data.name || !data.due) return;
+    if (state.editReminder) {
+      Object.assign(state.editReminder, data);
+      toast("已更新提醒");
+    } else {
+      db.reminders.push(Object.assign({ id: "M" + Date.now() }, data));
+      toast("已添加提醒");
+    }
+    save();
+    resetReminderForm();
+    renderReminderTable();
+    renderNavBadges();
+  });
+
+  function remindBadge(r) {
+    const d = daysUntil(r.due);
+    if (d < 0) return h("span", { class: "due-tag overdue" }, "逾期 " + (-d) + " 天");
+    if (d === 0) return h("span", { class: "due-tag overdue" }, "今天到期");
+    if (d <= 30) return h("span", { class: "due-tag soon" }, d + " 天");
+    return h("span", { class: "due-tag ok" }, d + " 天");
+  }
+
+  function renderReminderTable() {
+    const tbody = $("#rm-table tbody");
+    tbody.innerHTML = "";
+    const list = [...db.reminders].sort((a, b) => a.due < b.due ? -1 : 1);
+    $("#rm-count").textContent = "共 " + list.length + " 项,按到期日排序";
+    if (!list.length) {
+      tbody.append(h("tr", { class: "empty-row" }, h("td", { colspan: "6" }, "暂无提醒事项")));
+      return;
+    }
+    list.forEach(r => {
+      tbody.append(h("tr", {},
+        h("td", { class: "desc-cell" }, r.name),
+        h("td", {}, r.cat),
+        h("td", { class: "num" }, r.due),
+        h("td", {}, remindBadge(r)),
+        h("td", {}, r.owner || "—"),
+        h("td", { class: "actions" },
+          h("button", { class: "btn sm primary", onclick: () => completeReminder(r) }, r.cycle ? "完成,顺延 " + r.cycle + " 个月" : "完成并移除"),
+          h("button", { class: "btn sm", onclick: () => {
+            state.editReminder = r;
+            $("#rf-name").value = r.name; $("#rf-cat").value = r.cat;
+            $("#rf-due").value = r.due; $("#rf-cycle").value = r.cycle; $("#rf-owner").value = r.owner || "";
+            $("#rm-form-title").textContent = "编辑提醒";
+            $("#rf-submit").textContent = "保存修改";
+            $("#rf-cancel").hidden = false;
+            $("#rf-name").focus();
+          } }, "编辑"),
+          h("button", { class: "btn sm danger", onclick: () => {
+            if (!confirm("删除提醒『" + r.name + "』?")) return;
+            db.reminders = db.reminders.filter(x => x !== r);
+            save(); renderReminderTable(); renderNavBadges();
+          } }, "删除")
+        )
+      ));
+    });
+  }
+
+  function completeReminder(r) {
+    if (r.cycle) {
+      const base = parseD(r.due) > today() ? parseD(r.due) : today();
+      r.due = fmt(addMonths(base, r.cycle));
+      toast("已顺延至 " + r.due);
+    } else {
+      db.reminders = db.reminders.filter(x => x !== r);
+      toast("已完成并移除");
+    }
+    save();
+    renderReminderTable();
+    renderNavBadges();
+  }
+
+  RENDER.reminders = renderReminderTable;
+
+  /* ================= CSV / 备份 / 月报 ================= */
+  function downloadFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = h("a", { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  function toCSV(headers, rows) {
+    const esc = v => {
+      v = v == null ? "" : String(v);
+      return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    // BOM 让 Excel 正确识别 UTF-8 中文
+    return "\uFEFF" + [headers, ...rows].map(r => r.map(esc).join(",")).join("\r\n");
+  }
+
+  function exportHazardCSV() {
+    const rows = db.hazards.map(x => [x.id, x.desc, x.type, x.dept, x.level, x.owner, x.found, x.due, x.status, x.closed || "", x.source || ""]);
+    downloadFile("隐患排查治理台账_" + todayStr() + ".csv",
+      toCSV(["编号", "隐患描述", "类型", "部门", "等级", "责任人", "发现日期", "整改期限", "状态", "闭环日期", "来源"], rows),
+      "text/csv;charset=utf-8");
+    toast("已导出隐患台账 " + db.hazards.length + " 条");
+  }
+  $("#exp-hazard").addEventListener("click", exportHazardCSV);
+  $("#exp-check").addEventListener("click", () => {
+    const rows = [...db.checkRecs].sort((a, b) => a.date < b.date ? -1 : 1)
+      .map(r => [r.date, r.tplName, r.total, r.passed, r.issues]);
+    downloadFile("现场检查记录台账_" + todayStr() + ".csv",
+      toCSV(["检查日期", "检查表", "检查项数", "合格项数", "发现问题数"], rows), "text/csv;charset=utf-8");
+    toast("已导出检查记录 " + db.checkRecs.length + " 条");
+  });
+  $("#exp-remind").addEventListener("click", () => {
+    const rows = [...db.reminders].sort((a, b) => a.due < b.due ? -1 : 1)
+      .map(r => [r.name, r.cat, r.due, daysUntil(r.due), r.cycle || "一次性", r.owner]);
+    downloadFile("到期事项台账_" + todayStr() + ".csv",
+      toCSV(["事项", "类别", "到期日", "剩余天数", "周期(月)", "责任人"], rows), "text/csv;charset=utf-8");
+    toast("已导出到期事项 " + db.reminders.length + " 条");
+  });
+
+  $("#backup-export").addEventListener("click", () => {
+    downloadFile("蓝雀EHS备份_" + todayStr() + ".json", JSON.stringify(db, null, 2), "application/json");
+    toast("备份已导出,请妥善保存");
+  });
+  $("#backup-import").addEventListener("click", () => $("#backup-file").click());
+  $("#backup-file").addEventListener("change", ev => {
+    const file = ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!d || !Array.isArray(d.hazards) || !d.meta) throw new Error("bad");
+        if (!confirm("导入将覆盖当前全部数据(隐患 " + db.hazards.length + " 条 → " + d.hazards.length + " 条),确定继续?")) return;
+        db = Object.assign(defaults(), d);
+        save();
+        rerenderCurrent();
+        renderNavBadges();
+        toast("备份已导入");
+      } catch (e) {
+        toast("文件格式不正确,导入失败");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  RENDER.export = function () {
+    const m = today();
+    $("#report-month").value = m.getFullYear() + "-" + String(m.getMonth() + 1).padStart(2, "0");
+    $("#backup-stats").textContent = "隐患 " + db.hazards.length + " 条 · 检查 " + db.checkRecs.length + " 次 · 提醒 " + db.reminders.length + " 项";
+  };
+
+  /* ---------- 月度报告 ---------- */
+  $("#report-gen").addEventListener("click", () => {
+    const val = $("#report-month").value;
+    if (!val) return;
+    const [y, m] = val.split("-").map(Number);
+    buildReport(y, m);
+    $("#report-overlay").classList.add("open");
+  });
+  $("#report-close").addEventListener("click", () => $("#report-overlay").classList.remove("open"));
+  $("#report-print").addEventListener("click", () => window.print());
+
+  function buildReport(y, m) {
+    const from = new Date(y, m - 1, 1), to = new Date(y, m, 0);
+    const inMonth = s => { const d = parseD(s); return d >= from && d <= to; };
+    const added = db.hazards.filter(x => inMonth(x.found));
+    const closed = db.hazards.filter(x => x.closed && inMonth(x.closed));
+    const openEnd = db.hazards.filter(x => parseD(x.found) <= to && (!x.closed || parseD(x.closed) > to));
+    const overdueEnd = openEnd.filter(x => parseD(x.due) < to);
+    const rate = added.length ? Math.round(added.filter(x => !isOpen(x)).length / added.length * 1000) / 10 : null;
+    const recs = db.checkRecs.filter(r => inMonth(r.date));
+    const recIssues = recs.reduce((s, r) => s + r.issues, 0);
+    const nextFrom = new Date(y, m, 1), nextTo = new Date(y, m + 1, 0);
+    const nextDue = db.reminders.filter(r => { const d = parseD(r.due); return d >= nextFrom && d <= nextTo; });
+
+    const countBy = (arr, key) => {
+      const map = {};
+      arr.forEach(x => { map[x[key]] = (map[x[key]] || 0) + 1; });
+      return Object.entries(map).sort((a, b) => b[1] - a[1]);
+    };
+    const distTable = (name, entries, total) => {
+      if (!entries.length) return h("p", {}, "本月无新增隐患。");
+      return h("table", {},
+        h("thead", {}, h("tr", {}, h("th", {}, name), h("th", {}, "数量"), h("th", {}, "占比"))),
+        h("tbody", {}, ...entries.map(([k, v]) =>
+          h("tr", {}, h("td", {}, k), h("td", {}, v), h("td", {}, Math.round(v / total * 100) + "%"))
+        ))
+      );
+    };
+
+    const page = $("#report-page");
+    page.innerHTML = "";
+    page.append(
+      h("h1", {}, db.meta.org + " EHS 月度报告"),
+      h("div", { class: "rp-sub" }, y + " 年 " + m + " 月 · 生成日期 " + todayStr()),
+      h("h2", {}, "一、总体情况"),
+      h("p", {}, "本月新增隐患 " + added.length + " 项,闭环 " + closed.length + " 项" +
+        (rate == null ? "" : ",当月新增隐患整改率 " + rate + "%") +
+        ";月末未闭环 " + openEnd.length + " 项,其中逾期 " + overdueEnd.length + " 项。" +
+        "开展现场检查 " + recs.length + " 次,检查发现并转入整改 " + recIssues + " 项。"),
+      h("h2", {}, "二、新增隐患分布"),
+      distTable("类型", countBy(added, "type"), added.length),
+      distTable("部门", countBy(added, "dept"), added.length),
+      h("h2", {}, "三、月末未闭环隐患清单")
+    );
+    if (openEnd.length) {
+      page.append(h("table", {},
+        h("thead", {}, h("tr", {}, ...["编号", "隐患描述", "部门", "等级", "责任人", "整改期限", "状态"].map(t => h("th", {}, t)))),
+        h("tbody", {}, ...[...openEnd].sort((a, b) => a.due < b.due ? -1 : 1).map(x =>
+          h("tr", {}, h("td", {}, x.id), h("td", {}, x.desc), h("td", {}, x.dept), h("td", {}, x.level), h("td", {}, x.owner || "—"), h("td", {}, x.due), h("td", {}, parseD(x.due) < to ? "逾期" : x.status))
+        ))
+      ));
+    } else {
+      page.append(h("p", {}, "月末所有隐患均已闭环。"));
+    }
+    page.append(h("h2", {}, "四、下月到期事项"));
+    if (nextDue.length) {
+      page.append(h("table", {},
+        h("thead", {}, h("tr", {}, ...["事项", "类别", "到期日", "责任人"].map(t => h("th", {}, t)))),
+        h("tbody", {}, ...nextDue.sort((a, b) => a.due < b.due ? -1 : 1).map(r =>
+          h("tr", {}, h("td", {}, r.name), h("td", {}, r.cat), h("td", {}, r.due), h("td", {}, r.owner || "—"))
+        ))
+      ));
+    } else {
+      page.append(h("p", {}, "下月暂无到期的证照、检测或演练事项。"));
+    }
+    page.append(h("div", { class: "rp-foot" },
+      h("span", {}, "编制:EHS 管理员"),
+      h("span", {}, "审核:__________"),
+      h("span", {}, "日期:" + todayStr())
+    ));
+  }
+
+  /* ================= 系统设置 ================= */
+  RENDER.settings = function () {
+    $("#set-org").value = db.meta.org;
+    $("#set-incident").value = db.meta.lastIncident;
+    $("#set-depts").value = db.depts.join("\n");
+    $("#set-types").value = db.types.join("\n");
+  };
+  $("#set-save-base").addEventListener("click", () => {
+    db.meta.org = $("#set-org").value.trim() || db.meta.org;
+    if ($("#set-incident").value) db.meta.lastIncident = $("#set-incident").value;
+    save();
+    toast("基础信息已保存");
+  });
+  $("#set-save-depts").addEventListener("click", () => {
+    const list = $("#set-depts").value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!list.length) { toast("至少保留一个部门"); return; }
+    db.depts = [...new Set(list)];
+    save();
+    toast("部门列表已保存");
+  });
+  $("#set-save-types").addEventListener("click", () => {
+    const list = $("#set-types").value.split("\n").map(s => s.trim()).filter(Boolean);
+    if (!list.length) { toast("至少保留一个类型"); return; }
+    db.types = [...new Set(list)];
+    save();
+    toast("隐患类型已保存");
+  });
+  $("#set-clear").addEventListener("click", () => {
+    if (!confirm("清空全部隐患、检查记录和提醒事项?检查模板与设置会保留。\n建议先导出备份。")) return;
+    db.hazards = [];
+    db.checkRecs = [];
+    db.reminders = [];
+    db.meta.seq = {};
+    db.meta.demo = false;
+    save();
+    rerenderCurrent();
+    renderNavBadges();
+    toast("已清空,现在录入的就是正式数据了");
+  });
+  $("#set-demo").addEventListener("click", () => {
+    if (!confirm("恢复演示数据会覆盖当前全部业务数据,确定?")) return;
+    db = seedDemo(defaults());
+    save();
+    rerenderCurrent();
+    renderNavBadges();
+    toast("已恢复演示数据");
+  });
+
+  /* ================= 启动 ================= */
+  function rerenderCurrent() { (RENDER[state.view] || (() => {}))(); }
+
+  $("#theme-toggle").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme === "dark" ||
+      (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("lanqueEHS.theme", root.dataset.theme); } catch (e) {}
+    rerenderCurrent();
+  });
+  try {
+    const savedTheme = localStorage.getItem("lanqueEHS.theme");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  } catch (e) {}
+
+  const now = new Date();
+  $("#page-date").textContent = now.getFullYear() + " 年 " + (now.getMonth() + 1) + " 月 " + now.getDate() + " 日";
+
+  db = load();
+  switchView("dashboard");
 })();
 </script>
 </body>
