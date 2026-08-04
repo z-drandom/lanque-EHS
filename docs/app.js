@@ -89,8 +89,7 @@
         userName: "",
         lastIncident: fmt(addDays(today(), -328)),
         seq: {},
-        demo: false,
-        lastSync: null
+        demo: false
       },
       depts: ["生产一部", "生产二部", "仓储物流部", "设备动力部", "质检部", "综合办公室"],
       types: ["电气安全", "消防设施", "机械设备", "危化品", "作业行为", "职业健康", "环境保护", "其他"],
@@ -504,8 +503,7 @@
     feSearch: "", feZone: "all",
     photoCtx: null,
     importSpec: null,
-    importRows: null,
-    syncData: null
+    importRows: null
   };
 
   /* ================= 视图切换 ================= */
@@ -2137,43 +2135,6 @@
     ));
   }
 
-  /* ================= 自动同步(sync-data.json) ================= */
-  const SYNC_MODULES = ["hazards", "equipment", "certs", "fireAlarms", "fireExts"];
-  async function checkSync() {
-    if (!/^https?:$/.test(location.protocol)) return;
-    try {
-      const res = await fetch("sync-data.json?ts=" + Date.now(), { cache: "no-store" });
-      if (!res.ok) return;
-      const d = await res.json();
-      if (!d || !d.generatedAt || d.generatedAt === db.meta.lastSync) return;
-      const mods = SYNC_MODULES.filter(k => Array.isArray(d[k]));
-      if (!mods.length) return;
-      state.syncData = d;
-      byId("sync-info").textContent = "(生成于 " + d.generatedAt + ",包含:" + mods.join("、") + ")";
-      byId("sync-banner").hidden = false;
-    } catch (e) { /* 无同步文件时静默 */ }
-  }
-  byId("sync-apply").addEventListener("click", () => {
-    const d = state.syncData;
-    if (!d) return;
-    SYNC_MODULES.forEach(k => {
-      if (!Array.isArray(d[k])) return;
-      const spec = IMPORT_SPECS[k];
-      const rows = d[k].map(r => spec.normalize(r)).filter(Boolean);
-      spec.apply(rows, "replace");
-    });
-    db.meta.lastSync = d.generatedAt;
-    save();
-    byId("sync-banner").hidden = true;
-    rerenderCurrent();
-    renderNavBadges();
-    toast("同步数据已导入");
-  });
-  byId("sync-dismiss").addEventListener("click", () => {
-    if (state.syncData) { db.meta.lastSync = state.syncData.generatedAt; save(); }
-    byId("sync-banner").hidden = true;
-  });
-
   /* ================= 系统设置 ================= */
   RENDER.settings = function () {
     byId("set-org").value = db.meta.org;
@@ -2259,5 +2220,4 @@
   db = load();
   updateUserUI();
   switchView("dashboard");
-  checkSync();
 })();
